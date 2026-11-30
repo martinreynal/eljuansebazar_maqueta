@@ -84,10 +84,10 @@ export function ProductForm({ product, categories }: { product: Product | null; 
         const nav = subnavOfProduct(draft, cat?.slug);
         if (!nav) return null;
         const auto = nav.typesOf(draft, cat?.slug);
-        const what = nav.slug === "vajilla" ? "Vajilla" : "Sillas";
+        const what = cat?.name ?? "Sillas";
         return (
           <div className="panel">
-            <h3>Tipos de {what.toLowerCase()}</h3>
+            <h3>Subcategorías de {what.toLowerCase()}</h3>
             <p className="hint" style={{ margin: "0 0 10px" }}>Definen en qué tarjetas de la sección {what} aparece. Un producto puede estar en varias.</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 18px" }}>
               {nav.types.map((t) => {

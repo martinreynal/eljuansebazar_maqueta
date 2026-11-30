@@ -414,7 +414,7 @@ export function CatalogClient({ products, categories, settings, base, preset, gr
             <h2>{subCat.name}</h2>
             <p>{subNav.line}</p>
           </div>
-          <div className="chair-nav-row" role="radiogroup" aria-label={`Tipo de ${subCat.name.toLowerCase()}`} style={{ ["--n" as string]: subNav.types.length + 1 }}>
+          <div className={`chair-nav-row${subNav.types.length > 8 ? " many" : ""}`} role="radiogroup" aria-label={`Tipo de ${subCat.name.toLowerCase()}`} style={{ ["--n" as string]: subNav.types.length + 1 }}>
             {[{ key: null as string | null, label: subNav.allLabel, img: catCover(subCat), n: 1 }, ...subNav.types.map((t) => {
               const list = products.filter((p) => chairTypes.get(p.id)?.has(t.key));
               const pick = list.find((p) => p.sku === t.rep) ?? list[0];

@@ -1,10 +1,11 @@
 import { CHAIR_TYPES, CHAIRS_SLUG, chairTypesOf, isChair } from "./chair-types";
 import type { Product } from "./types";
 import { VAJILLA_SLUG, VAJILLA_TYPES, vajillaTypesOf } from "./vajilla-types";
+import { BOWLS_TYPES, FUENTES_TYPES, PLATOS_TYPES, typesBy } from "./bazar-types";
 
 /**
  * Navegación visual por tipo dentro de una categoría (tarjetas con foto debajo del título).
- * Hoy: Sillas (madera, tapizadas, metálicas…) y Vajilla (blanca, gres, color, decorada, marmolada y melamina).
+ * Hoy: Sillas, Vajilla, Platos, Bowls y Fuentes y bandejas.
  * Un producto puede estar en varios tipos. Los tipos salen del texto del producto y, además,
  * se pueden asignar a mano desde el panel (columna chair_tags de products).
  */
@@ -39,6 +40,33 @@ export const SUBNAVS: Record<string, SubNav> = {
     types: VAJILLA_TYPES,
     member: (_p, s) => s === VAJILLA_SLUG,
     typesOf: (p) => vajillaTypesOf(p),
+    showEmpty: true,
+  },
+  platos: {
+    slug: "platos",
+    allLabel: "Todos los platos",
+    line: "Platos para cada momento del servicio, de la entrada al postre.",
+    types: PLATOS_TYPES,
+    member: (_p, s) => s === "platos",
+    typesOf: typesBy(PLATOS_TYPES),
+    showEmpty: true,
+  },
+  bowls: {
+    slug: "bowls",
+    allLabel: "Todos los bowls",
+    line: "Bowls para desayunos, sopas, ensaladas, platos principales y servicio.",
+    types: BOWLS_TYPES,
+    member: (_p, s) => s === "bowls",
+    typesOf: typesBy(BOWLS_TYPES),
+    showEmpty: true,
+  },
+  "fuentes-y-bandejas": {
+    slug: "fuentes-y-bandejas",
+    allLabel: "Todas las fuentes y bandejas",
+    line: "Fuentes para horno y servicio, y bandejas para presentar, servir y exhibir.",
+    types: FUENTES_TYPES,
+    member: (_p, s) => s === "fuentes-y-bandejas",
+    typesOf: typesBy(FUENTES_TYPES),
     showEmpty: true,
   },
 };

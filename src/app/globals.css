@@ -3010,3 +3010,6 @@ body:has(.hh-screen) .ftr{margin-top:48px}
 .home-hc .hc{margin:0 calc(50% - 50vw)}
 @media (min-width:861px){.home-hc .hc{height:max(460px,calc(100svh - var(--hdr-h,84px)))}}
 body:has(.home-hc) .ftr{margin-top:0}
+
+/* Subcategorías: con muchas tarjetas (más de 8) se reparten en varias filas en computadora */
+@media (min-width:721px){.chair-nav-row.many{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));max-width:none;overflow:visible}}
