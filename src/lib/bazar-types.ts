@@ -185,3 +185,47 @@ export const DECORACION_TYPES: Rule[] = [
   { key: "dp-a-numeradores", label: "Numeradores de mesa", parent: AM, test: (t) => /numerador|numero de mesa/.test(t) },
   { key: "dp-a-reserva", label: "Carteles de reserva", parent: AM, test: (t) => /reserva(do)?\b/.test(t) },
 ];
+
+/** Arma un grupo con su segundo nivel a partir de [etiqueta, expresión] (las claves salen de la etiqueta). */
+function group(parent: string, label: string, items: [string, RegExp][]): Rule[] {
+  const slug = (s: string) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return [{ key: parent, label }, ...items.map(([l, re]) => ({ key: `${parent}-${slug(l)}`.slice(0, 40), label: l, parent, test: (t: string) => re.test(t) }))];
+}
+
+/** Servicio y cocina profesional: seis grupos con segundo nivel. */
+export const SERVICIO_TYPES: Rule[] = [
+  ...group("sc-salon", "Servicio de salón", [
+    ["Pinzas de servicio", /pinzas? de servicio/], ["Cucharones de servicio", /cucharon(es)? de servicio/], ["Espátulas de servicio", /espatulas? de servicio/],
+    ["Carros de servicio", /carros?( de servicio)?\b/], ["Soportes para bandejas", /soporte(s)? (para|de) bandeja|portabandeja/], ["Campanas para platos", /campana/],
+    ["Recogemigas", /recogemigas|recoge migas/], ["Portacubiertos", /porta ?cubiertos/],
+  ]),
+  ...group("sc-utensilios", "Utensilios de cocina", [
+    ["Espátulas", /espatula(?! de servicio)/], ["Cucharones", /cucharon(?!es de servicio)(?! de servicio)/], ["Batidores", /batidor/], ["Espumaderas", /espumadera/],
+    ["Pinzas de cocina", /pinzas? de cocina/], ["Coladores", /colador/], ["Tamices", /tamiz|tamices/], ["Ralladores", /rallador/], ["Peladores", /pelador/],
+    ["Embudo y accesorios", /embudo/], ["Prensas y exprimidores", /exprimidor|prensa (de|para) (ajo|papa|pure)/], ["Morteros", /mortero/],
+    ["Abrelatas", /abrelatas/], ["Tijeras de cocina", /tijera/], ["Jarras medidoras", /jarras? medidora/], ["Cucharas medidoras", /cucharas? medidora/],
+  ]),
+  ...group("sc-cuchilleria", "Cuchillería profesional", [
+    ["Cuchillos de chef", /cuchillo[^.]*\bchef\b/], ["Cuchillos para carne", /cuchillo[^.]*(carne|asado)/], ["Cuchillos para pan", /cuchillo[^.]*\bpan\b/],
+    ["Cuchillos para vegetales", /cuchillo[^.]*(vegetal|verdura|santoku|mondador|puntilla)/], ["Cuchillos deshuesadores", /deshuesador/], ["Cuchillos fileteadores", /fileteador/],
+    ["Cuchillas y hachas de cocina", /cuchilla|hacha|chaira de carnicero/], ["Chairas y afiladores", /chaira|afilador/], ["Tablas de corte", /tablas? de (corte|picar)/],
+    ["Juegos de cuchillos", /(juego|set) de cuchillos/],
+  ]),
+  ...group("sc-coccion", "Cocción y pastelería", [
+    ["Ollas", /\bollas?\b/], ["Cacerolas", /cacerola/], ["Sartenes", /sarten/], ["Woks", /\bwok/], ["Bifeteras y planchas", /bifera|bifetera|plancha|grill/],
+    ["Asaderas", /asadera/], ["Moldes para horno", /molde[^.]*horno|budinera|tartera/], ["Moldes para pastelería", /molde[^.]*(pasteler|torta|muffin|silicona)/],
+    ["Placas de cocción", /placa/], ["Mangas pasteleras", /manga pastelera/], ["Picos de pastelería", /picos? (de|para) (pasteleria|manga)/],
+    ["Palotes de amasar", /palote|rodillo de amasar/], ["Cortantes", /cortante/], ["Tapetes de silicona", /tapete|silpat/], ["Rejillas de enfriamiento", /rejilla/],
+  ]),
+  ...group("sc-conserva", "Conservación y almacenamiento", [
+    ["Recipientes herméticos", /hermetic/], ["Contenedores gastronómicos", /contenedor(es)? gastronomic/], ["Cubetas Gastronorm", /cubeta|gastronorm(?! tapa)/],
+    ["Tapas Gastronorm", /tapas? gastronorm|tapa para cubeta/], ["Dispensadores de salsas", /dispens(ador|er)[^.]*salsa/], ["Botellas dosificadoras", /botellas? dosificadora|biberon/],
+    ["Organizadores de cocina", /organizador/], ["Frascos de almacenamiento", /frasco/], ["Contenedores térmicos", /contenedor(es)? termic|conservador/],
+    ["Cajas de transporte gastronómico", /cajas? de transporte|caja isotermica/],
+  ]),
+  ...group("sc-buffet", "Buffet y servicio profesional", [
+    ["Chafing dishes", /chafing|rechaud/], ["Calentadores de alimentos", /calentador/], ["Dispensadores de cereales", /dispens(ador|er)[^.]*cereal/],
+    ["Dispensadores de bebidas", /dispens(ador|er)[^.]*(bebida|jugo|agua)/], ["Dispensadores de alimentos", /dispens(ador|er)[^.]*aliment/], ["Soperas térmicas", /sopera/],
+    ["Termos dispensadores", /termo/], ["Baños María", /bano ?maria/], ["Estaciones de servicio", /estacion(es)? de servicio/], ["Bandejas térmicas", /bandejas? termica/],
+  ]),
+];

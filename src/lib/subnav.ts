@@ -1,7 +1,7 @@
 import { CHAIR_TYPES, CHAIRS_SLUG, chairTypesOf, isChair } from "./chair-types";
 import type { Product } from "./types";
 import { VAJILLA_SLUG, VAJILLA_TYPES, vajillaTypesOf } from "./vajilla-types";
-import { BOWLS_TYPES, CAFE_TYPES, CRISTALERIA_TYPES, CUBIERTOS_TYPES, DECORACION_TYPES, FUENTES_TYPES, PLATOS_TYPES, typesBy } from "./bazar-types";
+import { BOWLS_TYPES, CAFE_TYPES, CRISTALERIA_TYPES, CUBIERTOS_TYPES, DECORACION_TYPES, SERVICIO_TYPES, FUENTES_TYPES, PLATOS_TYPES, typesBy } from "./bazar-types";
 
 /**
  * Navegación visual por tipo dentro de una categoría (tarjetas con foto debajo del título).
@@ -103,6 +103,15 @@ export const SUBNAVS: Record<string, SubNav> = {
     types: DECORACION_TYPES,
     member: (_p, s) => s === "decoracion-y-presentacion",
     typesOf: typesBy(DECORACION_TYPES),
+    showEmpty: true,
+  },
+  servicio: {
+    slug: "servicio",
+    allLabel: "Todo servicio y cocina",
+    line: "Utensilios, cuchillería, cocción, conservación y equipamiento de buffet para cocinas profesionales.",
+    types: SERVICIO_TYPES,
+    member: (_p, s) => s === "servicio",
+    typesOf: typesBy(SERVICIO_TYPES),
     showEmpty: true,
   },
 };
