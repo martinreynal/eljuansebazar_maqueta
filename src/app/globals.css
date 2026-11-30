@@ -3013,3 +3013,14 @@ body:has(.home-hc) .ftr{margin-top:0}
 
 /* Subcategorías: con muchas tarjetas (más de 8) se reparten en varias filas en computadora */
 @media (min-width:721px){.chair-nav-row.many{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));max-width:none;overflow:visible}}
+
+/* Segundo nivel de subcategorías (p. ej. Tazas): botones redondeados debajo de las tarjetas */
+.chair-nav:has(> .chair-sub){flex-wrap:wrap}
+.chair-sub{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:8px;margin-top:2px;padding-top:14px;border-top:1px solid var(--line,#e6dfd3);width:100%}
+.chair-sub-chip{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line,#e6dfd3);background:#fff;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s}
+.chair-sub-chip small{font-size:12px;font-weight:600;color:var(--ink-2,#6b6359);background:var(--sand,#F1E8DA);border-radius:999px;padding:2px 8px}
+.chair-sub-chip:hover{border-color:var(--forest,#1E4D3D)}
+.chair-sub-chip.on{border-color:var(--forest,#1E4D3D);background:#EEF3EF;color:var(--forest,#1E4D3D)}
+.chair-sub-chip.empty{color:var(--ink-2,#6b6359)}
+.chair-sub-chip.empty small{font-weight:500;font-size:11px;letter-spacing:.04em}
+@media (max-width:720px){.chair-sub{flex-wrap:nowrap;overflow-x:auto;margin:12px -16px 0;padding:12px 16px 4px;scrollbar-width:none}.chair-sub-chip{flex:0 0 auto}}

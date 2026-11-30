@@ -1,15 +1,15 @@
 import { CHAIR_TYPES, CHAIRS_SLUG, chairTypesOf, isChair } from "./chair-types";
 import type { Product } from "./types";
 import { VAJILLA_SLUG, VAJILLA_TYPES, vajillaTypesOf } from "./vajilla-types";
-import { BOWLS_TYPES, FUENTES_TYPES, PLATOS_TYPES, typesBy } from "./bazar-types";
+import { BOWLS_TYPES, CAFE_TYPES, CUBIERTOS_TYPES, FUENTES_TYPES, PLATOS_TYPES, typesBy } from "./bazar-types";
 
 /**
  * Navegación visual por tipo dentro de una categoría (tarjetas con foto debajo del título).
- * Hoy: Sillas, Vajilla, Platos, Bowls y Fuentes y bandejas.
+ * Hoy: Sillas, Vajilla, Platos, Bowls, Fuentes y bandejas, Cubiertos y Café y té (con Tazas en dos niveles).
  * Un producto puede estar en varios tipos. Los tipos salen del texto del producto y, además,
  * se pueden asignar a mano desde el panel (columna chair_tags de products).
  */
-export type SubType = { key: string; label: string; rep?: string };
+export type SubType = { key: string; label: string; rep?: string; /** Subcategoría hija: se muestra al elegir su madre. */ parent?: string };
 export type SubNav = {
   slug: string;
   allLabel: string;
@@ -67,6 +67,24 @@ export const SUBNAVS: Record<string, SubNav> = {
     types: FUENTES_TYPES,
     member: (_p, s) => s === "fuentes-y-bandejas",
     typesOf: typesBy(FUENTES_TYPES),
+    showEmpty: true,
+  },
+  cubiertos: {
+    slug: "cubiertos",
+    allLabel: "Todos los cubiertos",
+    line: "Líneas de cubiertos para cada estilo de mesa, de la clásica a la de color.",
+    types: CUBIERTOS_TYPES,
+    member: (_p, s) => s === "cubiertos",
+    typesOf: typesBy(CUBIERTOS_TYPES, { desc: true }),
+    showEmpty: true,
+  },
+  cafe: {
+    slug: "cafe",
+    allLabel: "Todo café y té",
+    line: "Tazas, teteras y accesorios para el servicio de café y té.",
+    types: CAFE_TYPES,
+    member: (_p, s) => s === "cafe",
+    typesOf: typesBy(CAFE_TYPES),
     showEmpty: true,
   },
 };

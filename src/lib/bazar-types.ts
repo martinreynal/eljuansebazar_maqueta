@@ -6,9 +6,9 @@ import type { Product } from "./types";
  * Cada producto cae en las que indica su nombre y, además, en las que se le marquen a mano en el panel.
  * Las claves llevan prefijo (pl-, bo-, fb-) para no mezclarse con las de otras secciones.
  */
-type Rule = { key: string; label: string; test?: (t: string, p: Product) => boolean };
+type Rule = { key: string; label: string; parent?: string; test?: (t: string, p: Product) => boolean };
 
-const txt = (p: Product) => norm(`${p.name} ${p.materials ?? ""}`);
+const txt = (p: Product, desc = false) => norm(`${p.name} ${p.materials ?? ""}${desc ? ` ${p.description ?? ""}` : ""}`);
 
 export const PLATOS_TYPES: Rule[] = [
   { key: "pl-playos", label: "Platos playos", test: (t) => /playo|coupe/.test(t) || (/^plato (de (ceramica|porcelana)|blanco)/.test(t) && !/postre|hondo|cuadrad/.test(t)) },
@@ -55,15 +55,48 @@ export const FUENTES_TYPES: Rule[] = [
   { key: "fb-pasteleria", label: "Bandejas para pastelería", test: (t) => /pasteler|torta|tortera|tarta|cake/.test(t) },
 ];
 
-/** Tipos de un producto según las reglas de su sección y lo marcado a mano (columna chair_tags). */
-export function typesBy(rules: Rule[]) {
+/** Cubiertos: el nombre suele ser solo la línea («Cubiertos Capri 18/10»), así que también se mira la descripción. */
+export const CUBIERTOS_TYPES: Rule[] = [
+  { key: "cu-clasica", label: "Clásica", test: (t) => /clasic|tradicional|filet|baguette|\b18\/10\b/.test(t) && !/negr|dorad|cobr|madera|martillad/.test(t) },
+  { key: "cu-plateada-mate", label: "Plateada mate", test: (t) => /satinad|cepillad|plateado mate|acero mate|terminacion mate/.test(t) && !/negr|dorad|cobr/.test(t) },
+  { key: "cu-dorada", label: "Dorada", test: (t) => /dorad|\boro\b|gold/.test(t) },
+  { key: "cu-negra", label: "Negra", test: (t) => /\bnegr/.test(t) && !/madera oscura/.test(t) },
+  { key: "cu-cobriza", label: "Cobriza", test: (t) => /cobr|rose ?gold|oro rosa/.test(t) },
+  { key: "cu-madera", label: "Mango de madera", test: (t) => /mango(s)? (curvo |recto |decorativo )?de madera|mangos? de madera/.test(t) },
+  { key: "cu-vintage", label: "Vintage", test: (t) => /vintage|retro|antigu|bulbo|labrad|cincelad|artesanal/.test(t) },
+  { key: "cu-martillada", label: "Martillada", test: (t) => /martillad/.test(t) },
+  { key: "cu-economica", label: "Línea económica", test: (t) => /\b18\/0\b|economic|linea basica/.test(t) },
+];
+
+/** Café y té: «Tazas» tiene subcategorías propias (espresso, café, capuccino, latte, té, mugs). */
+const isCup = (t: string) => /\btaza|\bmug\b|tazon|vaso de vidrio (de doble pared|para cafe)/.test(t);
+export const CAFE_TYPES: Rule[] = [
+  { key: "ct-tazas", label: "Tazas", test: (t) => isCup(t) },
+  { key: "ct-espresso", label: "Tazas de espresso", parent: "ct-tazas", test: (t) => isCup(t) && /espresso|expreso|ristretto|\b3 ?oz|doble pared, 100/.test(t) && !/cappuccino|capuchino/.test(t) },
+  { key: "ct-cafe", label: "Tazas de café", parent: "ct-tazas", test: (t) => isCup(t) && /(taza|vaso)[^.]*\bcafe\b/.test(t) && !/espresso|cappuccino|latte|\bmug\b/.test(t) },
+  { key: "ct-capuccino", label: "Tazas de capuccino", parent: "ct-tazas", test: (t) => /cappuccino|capuchino|capuccino/.test(t) },
+  { key: "ct-latte", label: "Tazas de latte", parent: "ct-tazas", test: (t) => /latte/.test(t) },
+  { key: "ct-te", label: "Tazas de té", parent: "ct-tazas", test: (t) => isCup(t) && /\bde te\b|para te\b|\bte\b/.test(t) },
+  { key: "ct-mugs", label: "Mugs y tazones", parent: "ct-tazas", test: (t) => /\bmug\b|tazon/.test(t) },
+  { key: "ct-teteras", label: "Teteras", test: (t) => /tetera/.test(t) },
+  { key: "ct-lecheras", label: "Lecheras y cremeras", test: (t) => /lechera|cremera|jarrita/.test(t) },
+  { key: "ct-azucareras", label: "Azucareras y portasobres", test: (t) => /azucarer|portasobre|porta sobre/.test(t) },
+  { key: "ct-prensas", label: "Prensas y cafeteras", test: (t) => /prensa|french press|cafetera|moka/.test(t) },
+  { key: "ct-infusores", label: "Infusores y filtros", test: (t) => /infusor|filtro|colador/.test(t) },
+  { key: "ct-baristas", label: "Accesorios para baristas", test: (t) => /barista|tamper|espumador|pitcher|jarra para leche/.test(t) },
+];
+
+/** Tipos de un producto según las reglas de su sección y lo marcado a mano (columna chair_tags).
+ *  Si cae en una subcategoría hija (p. ej. Tazas de espresso), también cuenta en la madre (Tazas). */
+export function typesBy(rules: Rule[], opts: { desc?: boolean } = {}) {
   const keys = rules.map((r) => r.key);
+  const parentOf = new Map(rules.filter((r) => r.parent).map((r) => [r.key, r.parent!]));
   return (p: Product): Set<string> => {
-    const t = txt(p);
+    const t = txt(p, opts.desc);
     const s = new Set<string>();
     for (const r of rules) if (r.test?.(t, p)) s.add(r.key);
     for (const k of p.chair_tags ?? []) if (keys.includes(k)) s.add(k);
+    for (const k of [...s]) { const par = parentOf.get(k); if (par) s.add(par); }
     return s;
   };
 }
-export const BAZAR_SUB_KEYS = [...PLATOS_TYPES, ...BOWLS_TYPES, ...FUENTES_TYPES].map((r) => r.key);

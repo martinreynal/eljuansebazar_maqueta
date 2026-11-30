@@ -137,6 +137,10 @@ export function CatalogClient({ products, categories, settings, base, preset, gr
   const [chairType, setChairType] = useState<string | null>(() => params.get("tipo"));
   const chairTypes = useMemo(() => new Map(products.map((p) => [p.id, subNav && subNav.member(p, catSlug(p)) ? subNav.typesOf(p, catSlug(p)) : null])), [products, catSlug, subNav]);
   const activeChair = subNav && chairType && subNav.types.some((t) => t.key === chairType) ? chairType : null;
+  // Subcategorías de primer nivel (tarjetas) y, si la elegida tiene hijas, el segundo nivel (botones)
+  const topTypes = subNav ? subNav.types.filter((t) => !t.parent) : [];
+  const activeTop = activeChair ? (subNav?.types.find((t) => t.key === activeChair)?.parent ?? activeChair) : null;
+  const subTypes = subNav && activeTop ? subNav.types.filter((t) => t.parent === activeTop) : [];
   const ctx = { settings, base, categories };
 
   useEffect(() => {
@@ -414,13 +418,13 @@ export function CatalogClient({ products, categories, settings, base, preset, gr
             <h2>{subCat.name}</h2>
             <p>{subNav.line}</p>
           </div>
-          <div className={`chair-nav-row${subNav.types.length > 8 ? " many" : ""}`} role="radiogroup" aria-label={`Tipo de ${subCat.name.toLowerCase()}`} style={{ ["--n" as string]: subNav.types.length + 1 }}>
-            {[{ key: null as string | null, label: subNav.allLabel, img: catCover(subCat), n: 1 }, ...subNav.types.map((t) => {
+          <div className={`chair-nav-row${topTypes.length > 8 ? " many" : ""}`} role="radiogroup" aria-label={`Tipo de ${subCat.name.toLowerCase()}`} style={{ ["--n" as string]: topTypes.length + 1 }}>
+            {[{ key: null as string | null, label: subNav.allLabel, img: catCover(subCat), n: 1 }, ...topTypes.map((t) => {
               const list = products.filter((p) => chairTypes.get(p.id)?.has(t.key));
               const pick = list.find((p) => p.sku === t.rep) ?? list[0];
               return { key: t.key as string | null, label: t.label, img: mediaUrl(pick?.images[0]), n: list.length };
             })].filter((t) => t.n || subNav.showEmpty).map((t) => {
-              const on = activeChair === t.key;
+              const on = activeChair === t.key || (!!t.key && activeTop === t.key);
               return (
                 <button key={t.key ?? "todas"} type="button" role="radio" aria-checked={on} className={`chair-card${on ? " on" : ""}`} onClick={() => setChairType(t.key)}>
                   <span className="chair-card-ph">{t.img ? <img src={t.img} alt="" loading="lazy" decoding="async" /> : <span className="crail-soon">Próximamente</span>}</span>
@@ -429,6 +433,20 @@ export function CatalogClient({ products, categories, settings, base, preset, gr
               );
             })}
           </div>
+          {/* Segundo nivel (p. ej. Tazas → espresso, café, capuccino…): aparece al elegir la subcategoría madre */}
+          {activeTop && subTypes.length > 0 && (
+            <div className="chair-sub" role="radiogroup" aria-label={`Tipos de ${subNav.types.find((t) => t.key === activeTop)!.label.toLowerCase()}`}>
+              {[{ key: activeTop, label: `Todas las ${subNav.types.find((t) => t.key === activeTop)!.label.toLowerCase()}` }, ...subTypes].map((t) => {
+                const n = products.filter((p) => chairTypes.get(p.id)?.has(t.key)).length;
+                const on = activeChair === t.key;
+                return (
+                  <button key={t.key} type="button" role="radio" aria-checked={on} className={`chair-sub-chip${on ? " on" : ""}${n ? "" : " empty"}`} onClick={() => setChairType(t.key)}>
+                    {t.label}<small>{n || "Próximamente"}</small>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </section>
       )}
 
