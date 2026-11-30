@@ -100,3 +100,46 @@ export function typesBy(rules: Rule[], opts: { desc?: boolean } = {}) {
     return s;
   };
 }
+
+/** Cristalería y coctelería: cuatro grupos (Vasos, Copas, Cristalería de servicio, Coctelería y bar), cada uno con su segundo nivel. */
+const vaso = (t: string) => /\bvasos?\b|\bchopp/.test(t);
+const copa = (t: string) => /\bcopas?\b/.test(t);
+const VA = "cr-vasos", CO = "cr-copas", SE = "cr-servicio", BA = "cr-bar";
+export const CRISTALERIA_TYPES: Rule[] = [
+  { key: VA, label: "Vasos", test: (t) => vaso(t) },
+  { key: "cr-v-agua", label: "Vasos de agua", parent: VA, test: (t) => vaso(t) && /agua|vaso de vidrio, \d|liso|altos? de vidrio transparente, 4\d\d ml/.test(t) },
+  { key: "cr-v-largo", label: "Vasos de trago largo", parent: VA, test: (t) => vaso(t) && /trago largo|highball|collins|alto y angosto|vasos? altos?/.test(t) },
+  { key: "cr-v-whisky", label: "Vasos de whisky", parent: VA, test: (t) => vaso(t) && /whisky|rocas|old fashioned|vasos? bajos?/.test(t) },
+  { key: "cr-v-cerveza", label: "Vasos de cerveza", parent: VA, test: (t) => vaso(t) && /cerveza|\bpinta\b/.test(t) },
+  { key: "cr-v-shot", label: "Vasos de shot", parent: VA, test: (t) => /\bshot|chupito|tequilero/.test(t) },
+  { key: "cr-v-doble", label: "Vasos de doble pared", parent: VA, test: (t) => vaso(t) && /doble pared/.test(t) },
+  { key: "cr-v-licuados", label: "Vasos para licuados", parent: VA, test: (t) => vaso(t) && /licuado|frappe|jugo|smoothie/.test(t) },
+  { key: "cr-v-chopps", label: "Chopps", parent: VA, test: (t) => /\bchopp/.test(t) },
+  { key: "cr-v-economica", label: "Línea económica apilables", parent: VA, test: (t) => vaso(t) && /apilable|economic/.test(t) },
+  { key: CO, label: "Copas", test: (t) => copa(t) },
+  { key: "cr-c-tinto", label: "Copas de vino tinto", parent: CO, test: (t) => copa(t) && /vino tinto|bordeaux|borgona|copas? de vino\b(?! blanco)/.test(t) },
+  { key: "cr-c-blanco", label: "Copas de vino blanco", parent: CO, test: (t) => copa(t) && /vino blanco/.test(t) },
+  { key: "cr-c-champagne", label: "Copas de champagne", parent: CO, test: (t) => copa(t) && /champagne|champan|flauta|espumante/.test(t) },
+  { key: "cr-c-agua", label: "Copas de agua", parent: CO, test: (t) => /copas? de agua/.test(t) },
+  { key: "cr-c-martini", label: "Copas de Martini", parent: CO, test: (t) => /martini/.test(t) },
+  { key: "cr-c-gin", label: "Copas de Gin Tonic", parent: CO, test: (t) => copa(t) && /gin|balon/.test(t) },
+  { key: "cr-c-cerveza", label: "Copas de cerveza", parent: CO, test: (t) => /copas? (de|para) cerveza/.test(t) },
+  { key: "cr-c-coupe", label: "Copas Coupe", parent: CO, test: (t) => copa(t) && /coupe/.test(t) },
+  { key: "cr-c-postre", label: "Copas de postre", parent: CO, test: (t) => /copas? (de|para) (postre|helado)/.test(t) },
+  { key: SE, label: "Cristalería de servicio" },
+  { key: "cr-s-jarras", label: "Jarras", parent: SE, test: (t) => /\bjarras?\b/.test(t) && !/jarra para leche/.test(t) },
+  { key: "cr-s-garrafas", label: "Garrafas", parent: SE, test: (t) => /garrafa/.test(t) },
+  { key: "cr-s-decantadores", label: "Decantadores", parent: SE, test: (t) => /decant/.test(t) },
+  { key: "cr-s-botellas", label: "Botellas de vidrio", parent: SE, test: (t) => /botellas? de vidrio/.test(t) },
+  { key: "cr-s-dispensadores", label: "Dispensadores de bebidas", parent: SE, test: (t) => /dispensador/.test(t) },
+  { key: "cr-s-hieleras", label: "Hieleras de vidrio", parent: SE, test: (t) => /(hielera|cubitera) de vidrio/.test(t) },
+  { key: BA, label: "Coctelería y accesorios de bar" },
+  { key: "cr-b-cocteleras", label: "Cocteleras y coladores", parent: BA, test: (t) => /coctelera|colador|strainer|shaker/.test(t) },
+  { key: "cr-b-medidores", label: "Medidores", parent: BA, test: (t) => /medidor|jigger/.test(t) },
+  { key: "cr-b-cucharas", label: "Cucharas de bar", parent: BA, test: (t) => /cucharas? de bar/.test(t) },
+  { key: "cr-b-mezcladores", label: "Vasos mezcladores", parent: BA, test: (t) => /vasos? mezclador|mixing glass/.test(t) },
+  { key: "cr-b-morteros", label: "Morteros de coctelería", parent: BA, test: (t) => /mortero|muddler|majador/.test(t) },
+  { key: "cr-b-dosificadores", label: "Dosificadores", parent: BA, test: (t) => /dosificador|pourer|pico vertedor/.test(t) },
+  { key: "cr-b-fraperas", label: "Fraperas", parent: BA, test: (t) => /frapera|champanera|balde (de|para) hielo/.test(t) },
+  { key: "cr-b-hieleras", label: "Hieleras, pinzas y palas", parent: BA, test: (t) => /(hielera|cubitera|pinzas? de hielo|palas? de hielo)/.test(t) && !/de vidrio/.test(t) },
+];

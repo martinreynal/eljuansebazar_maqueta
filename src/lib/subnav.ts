@@ -1,7 +1,7 @@
 import { CHAIR_TYPES, CHAIRS_SLUG, chairTypesOf, isChair } from "./chair-types";
 import type { Product } from "./types";
 import { VAJILLA_SLUG, VAJILLA_TYPES, vajillaTypesOf } from "./vajilla-types";
-import { BOWLS_TYPES, CAFE_TYPES, CUBIERTOS_TYPES, FUENTES_TYPES, PLATOS_TYPES, typesBy } from "./bazar-types";
+import { BOWLS_TYPES, CAFE_TYPES, CRISTALERIA_TYPES, CUBIERTOS_TYPES, FUENTES_TYPES, PLATOS_TYPES, typesBy } from "./bazar-types";
 
 /**
  * Navegación visual por tipo dentro de una categoría (tarjetas con foto debajo del título).
@@ -85,6 +85,15 @@ export const SUBNAVS: Record<string, SubNav> = {
     types: CAFE_TYPES,
     member: (_p, s) => s === "cafe",
     typesOf: typesBy(CAFE_TYPES),
+    showEmpty: true,
+  },
+  cristaleria: {
+    slug: "cristaleria",
+    allLabel: "Toda la cristalería",
+    line: "Vasos, copas, cristalería de servicio y accesorios de coctelería para la barra y el salón.",
+    types: CRISTALERIA_TYPES,
+    member: (_p, s) => s === "cristaleria",
+    typesOf: typesBy(CRISTALERIA_TYPES, { desc: true }),
     showEmpty: true,
   },
 };
