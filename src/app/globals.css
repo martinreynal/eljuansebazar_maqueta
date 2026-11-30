@@ -3005,3 +3005,8 @@ body:has(.hh-screen) .ftr{margin-top:48px}
   .hh-screen.hv .ch-banner.terra{--isw:min(80cqw,166cqh)}
   .hh-screen.hv .ch-banner-t small{letter-spacing:.12em}
 }
+
+/* Portada = carrusel de destacados: ocupa todo el espacio entre el encabezado y el pie */
+.home-hc .hc{margin:0 calc(50% - 50vw)}
+@media (min-width:861px){.home-hc .hc{height:max(460px,calc(100svh - var(--hdr-h,84px)))}}
+body:has(.home-hc) .ftr{margin-top:0}
