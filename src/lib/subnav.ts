@@ -1,7 +1,7 @@
 import { CHAIR_TYPES, CHAIRS_SLUG, chairTypesOf, isChair } from "./chair-types";
 import type { Product } from "./types";
 import { VAJILLA_SLUG, VAJILLA_TYPES, vajillaTypesOf } from "./vajilla-types";
-import { BOWLS_TYPES, CAFE_TYPES, CRISTALERIA_TYPES, CUBIERTOS_TYPES, FUENTES_TYPES, PLATOS_TYPES, typesBy } from "./bazar-types";
+import { BOWLS_TYPES, CAFE_TYPES, CRISTALERIA_TYPES, CUBIERTOS_TYPES, DECORACION_TYPES, FUENTES_TYPES, PLATOS_TYPES, typesBy } from "./bazar-types";
 
 /**
  * Navegación visual por tipo dentro de una categoría (tarjetas con foto debajo del título).
@@ -94,6 +94,15 @@ export const SUBNAVS: Record<string, SubNav> = {
     types: CRISTALERIA_TYPES,
     member: (_p, s) => s === "cristaleria",
     typesOf: typesBy(CRISTALERIA_TYPES, { desc: true }),
+    showEmpty: true,
+  },
+  "decoracion-y-presentacion": {
+    slug: "decoracion-y-presentacion",
+    allLabel: "Toda la decoración y presentación",
+    line: "Decoración de mesa, presentación de alimentos, exhibición y accesorios para el salón.",
+    types: DECORACION_TYPES,
+    member: (_p, s) => s === "decoracion-y-presentacion",
+    typesOf: typesBy(DECORACION_TYPES),
     showEmpty: true,
   },
 };
