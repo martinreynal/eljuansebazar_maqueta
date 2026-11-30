@@ -80,7 +80,7 @@ export function ProductForm({ product, categories }: { product: Product | null; 
       {(() => {
         // Tipos (tarjetas de Sillas o Vajilla): los que salen de la descripción vienen marcados; se pueden sumar otros a mano
         const cat = categories.find((c) => c.id === f.category_id);
-        const draft = { name: f.name, description: f.description, materials: f.materials, chair_tags: [] } as unknown as Product;
+        const draft = { sku: f.sku, name: f.name, description: f.description, materials: f.materials, chair_tags: [] } as unknown as Product;
         const nav = subnavOfProduct(draft, cat?.slug);
         if (!nav) return null;
         const auto = nav.typesOf(draft, cat?.slug);

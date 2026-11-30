@@ -1,9 +1,10 @@
 import { CHAIR_TYPES, CHAIRS_SLUG, chairTypesOf, isChair } from "./chair-types";
 import type { Product } from "./types";
+import { VAJILLA_SLUG, VAJILLA_TYPES, vajillaTypesOf } from "./vajilla-types";
 
 /**
  * Navegación visual por tipo dentro de una categoría (tarjetas con foto debajo del título).
- * Hoy: Sillas (madera, tapizadas, metálicas…). Vajilla dejó de tener tipos: Platos, Bowls y Fuentes y bandejas son categorías propias.
+ * Hoy: Sillas (madera, tapizadas, metálicas…) y Vajilla (blanca, gres, color, decorada, marmolada y melamina).
  * Un producto puede estar en varios tipos. Los tipos salen del texto del producto y, además,
  * se pueden asignar a mano desde el panel (columna chair_tags de products).
  */
@@ -30,6 +31,15 @@ export const SUBNAVS: Record<string, SubNav> = {
     types: CHAIR_TYPES,
     member: (p, s) => isChair(p, s),
     typesOf: (p, s) => chairTypesOf(p, s) as Set<string>,
+  },
+  [VAJILLA_SLUG]: {
+    slug: VAJILLA_SLUG,
+    allLabel: "Toda la vajilla",
+    line: "Juegos y sets para el servicio de mesa de restaurantes, hoteles y eventos.",
+    types: VAJILLA_TYPES,
+    member: (_p, s) => s === VAJILLA_SLUG,
+    typesOf: (p) => vajillaTypesOf(p),
+    showEmpty: true,
   },
 };
 
