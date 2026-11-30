@@ -90,7 +90,8 @@ export function Header({ name, tagline, whatsapp, categories }: Props) {
     </form>
   );
   const hasOffers = categories.some((c) => c.is_offers);
-  const inCatalog = pathname === "/" || pathname.startsWith("/catalogo") || /^\/(categoria|producto|ofertas)/.test(pathname);
+  // La portada no marca «Catálogo»: se marca en el catálogo general y en categorías, productos y ofertas
+  const inCatalog = /^\/(catalogo|categoria|producto|ofertas)/.test(pathname);
   const waHref = waLink(whatsapp, msgGeneral(name));
 
   return (
@@ -103,7 +104,7 @@ export function Header({ name, tagline, whatsapp, categories }: Props) {
 
         <nav className="nav only-d" aria-label="Secciones">
           <div className="nav-dd" ref={catsRef} onMouseLeave={() => setCats(false)}>
-            <Link href="/" aria-current={inCatalog ? "page" : undefined} onMouseEnter={() => setCats(true)} onFocus={() => setCats(true)}>
+            <Link href="/catalogo" aria-current={inCatalog ? "page" : undefined} onMouseEnter={() => setCats(true)} onFocus={() => setCats(true)}>
               Catálogo
             </Link>
             <button type="button" className="nav-dd-btn" aria-label="Ver categorías" aria-expanded={cats} aria-haspopup="true" onClick={() => setCats((v) => !v)}><ChevronDown /></button>
@@ -121,7 +122,7 @@ export function Header({ name, tagline, whatsapp, categories }: Props) {
                 ))}
               </div>
               <div className="dd-foot">
-                <Link href="/" role="menuitem">Ver todo el catálogo<ChevronRight /></Link>
+                <Link href="/catalogo" role="menuitem">Ver todo el catálogo<ChevronRight /></Link>
                 <a href="/catalogo.pdf" target="_blank" rel="noopener" role="menuitem"><FileDown />Descargar PDF</a>
               </div>
             </div>
@@ -153,7 +154,7 @@ export function Header({ name, tagline, whatsapp, categories }: Props) {
         <div className="drawer-head"><h3>{name}</h3><button className="icon-btn" onClick={() => setMenu(false)} aria-label="Cerrar menú"><X /></button></div>
         <div className="drawer-body">
           <nav className="m-nav">
-            {([["/", LayoutGrid, "Catálogo"], ["/ofertas", Tag, "Ofertas"], ["/nosotros", Users, "Nosotros"], ["/lista", ClipboardList, "Lista de consulta"]] as const).filter(([h]) => hasOffers || h !== "/ofertas").map(([h, I, t]) => (
+            {([["/catalogo", LayoutGrid, "Catálogo"], ["/ofertas", Tag, "Ofertas"], ["/nosotros", Users, "Nosotros"], ["/lista", ClipboardList, "Lista de consulta"]] as const).filter(([h]) => hasOffers || h !== "/ofertas").map(([h, I, t]) => (
               <Link key={h} href={h} onClick={() => setMenu(false)}><I />{t}<ChevronRight /></Link>
             ))}
             <a href="/catalogo.pdf" target="_blank" rel="noopener"><FileDown />Catálogo en PDF<ChevronRight /></a>

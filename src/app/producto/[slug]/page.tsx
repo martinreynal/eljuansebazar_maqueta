@@ -76,7 +76,7 @@ export default async function ProductPage({ params }: Params) {
     <div className="wrap">
       <Link className="back-m only-m" href={category ? `/categoria/${category.slug}` : "/"}><ChevronLeft />{category ? category.name : "Catálogo"}</Link>
       <nav className="crumbs only-d" aria-label="Ruta de navegación">
-        <Link href="/">Catálogo</Link><span aria-hidden>›</span>
+        <Link href="/catalogo">Catálogo</Link><span aria-hidden>›</span>
         {category && <><Link href={`/categoria/${category.slug}`}>{category.name}</Link><span aria-hidden>›</span></>}
         {subtype && <><Link href={subtype.href}>{subtype.label}</Link><span aria-hidden>›</span></>}
         <span aria-current="page">{p.name}</span>
