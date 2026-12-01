@@ -57,21 +57,26 @@ export const MOBILIARIO_ICONS: Record<string, React.ReactNode> = {
   </>,
 
   sillas: <>
-    <defs>
-      <clipPath id="si-b1"><rect x="18" y="14" width="30" height="20" rx="8" /></clipPath>
-      <clipPath id="si-b2"><path d="M45 34C45 26 50 22 58 22H74C80 22 84 26 84 34V60H45Z" /></clipPath>
-    </defs>
-    <g clipPath="url(#si-b1)"><rect x="18" y="14" width="30" height="20" fill={M} /><circle cx="50" cy="38" r="21" fill={F} /></g>
-    <rect x="22" y="34" width="3.5" height="10" fill={T} /><rect x="40" y="34" width="3.5" height="10" fill={T} />
-    <path d="M17 44C17 41 19 40 22 40H40C43 40 45 41 45 44V47H17Z" fill={C} />
-    <rect x="17" y="47" width="28" height="4" fill={T} />
-    <path d="M21 51L18 78" stroke={T} strokeWidth="3.2" strokeLinecap="round" /><path d="M41 51L44 78" stroke={T} strokeWidth="3.2" strokeLinecap="round" />
-    <g clipPath="url(#si-b2)"><rect x="45" y="22" width="40" height="38" fill={T} /><circle cx="44" cy="22" r="34" fill={C} /></g>
-    <path d="M48 76L45 87" stroke={T} strokeWidth="3.4" strokeLinecap="round" /><path d="M80 76L83 87" stroke={T} strokeWidth="3.4" strokeLinecap="round" />
-    <path d="M34 50C34 45 37 42 42 42C47 42 50 45 50 50V72H34Z" fill={T} /><path d="M40 42C45 42 50 45 50 50V72H44V50C44 46 43 43 40 42Z" fill={P} />
-    <path d="M80 50C80 45 83 42 88 42C93 42 96 45 96 50V66C96 71 92 74 88 74H80Z" fill={T} /><path d="M80 50C80 45 83 42 88 42C85 43 84 46 84 50V74H80Z" fill={P} />
-    <path d="M47 60C47 56 50 54 54 54H76C80 54 82 56 82 60V64H47Z" fill={M} />
-    <rect x="47" y="64" width="35" height="11" fill={F} />
+    <defs><clipPath id="si-b1"><rect x="18" y="14" width="30" height="20" rx="8" /></clipPath></defs>
+    <g transform="translate(50 50) scale(1.32) translate(-31 -46)">
+      <g clipPath="url(#si-b1)"><rect x="18" y="14" width="30" height="20" fill={M} /><circle cx="50" cy="38" r="21" fill={F} /></g>
+      <rect x="22" y="34" width="3.5" height="10" fill={T} /><rect x="40" y="34" width="3.5" height="10" fill={T} />
+      <path d="M17 44C17 41 19 40 22 40H40C43 40 45 41 45 44V47H17Z" fill={C} />
+      <rect x="17" y="47" width="28" height="4" fill={T} />
+      <path d="M21 51L18 78" stroke={T} strokeWidth="3.2" strokeLinecap="round" /><path d="M41 51L44 78" stroke={T} strokeWidth="3.2" strokeLinecap="round" />
+    </g>
+  </>,
+
+  sillones: <>
+    <defs><clipPath id="sl-b2"><path d="M45 34C45 26 50 22 58 22H74C80 22 84 26 84 34V60H45Z" /></clipPath></defs>
+    <g transform="translate(50 52) scale(1.22) translate(-65 -54.5)">
+      <g clipPath="url(#sl-b2)"><rect x="45" y="22" width="40" height="38" fill={T} /><circle cx="44" cy="22" r="34" fill={C} /></g>
+      <path d="M48 76L45 87" stroke={T} strokeWidth="3.4" strokeLinecap="round" /><path d="M80 76L83 87" stroke={T} strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M34 50C34 45 37 42 42 42C47 42 50 45 50 50V72H34Z" fill={T} /><path d="M40 42C45 42 50 45 50 50V72H44V50C44 46 43 43 40 42Z" fill={P} />
+      <path d="M80 50C80 45 83 42 88 42C93 42 96 45 96 50V66C96 71 92 74 88 74H80Z" fill={T} /><path d="M80 50C80 45 83 42 88 42C85 43 84 46 84 50V74H80Z" fill={P} />
+      <path d="M47 60C47 56 50 54 54 54H76C80 54 82 56 82 60V64H47Z" fill={M} />
+      <rect x="47" y="64" width="35" height="11" fill={F} />
+    </g>
   </>,
 
   "sofas-y-lounge": <>
