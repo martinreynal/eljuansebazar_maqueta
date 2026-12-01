@@ -1,7 +1,7 @@
 import { CHAIR_TYPES, CHAIRS_SLUG, chairTypesOf, isChair } from "./chair-types";
 import type { Product } from "./types";
 import { VAJILLA_SLUG, VAJILLA_TYPES, vajillaTypesOf } from "./vajilla-types";
-import { BOWLS_TYPES, CAFE_TYPES, CAMAS_TYPES, CRISTALERIA_TYPES, CUBIERTOS_TYPES, DECORACION_TYPES, SERVICIO_TYPES, FUENTES_TYPES, PLATOS_TYPES, typesBy } from "./bazar-types";
+import { ARMARIOS_TYPES, BOWLS_TYPES, CAFE_TYPES, CAMAS_TYPES, MESAS_LUZ_TYPES, MESAS_TYPES, SILLONES_TYPES, SOFAS_TYPES, CRISTALERIA_TYPES, CUBIERTOS_TYPES, DECORACION_TYPES, SERVICIO_TYPES, FUENTES_TYPES, PLATOS_TYPES, typesBy } from "./bazar-types";
 
 /**
  * Navegación visual por tipo dentro de una categoría (tarjetas con foto debajo del título).
@@ -121,6 +121,51 @@ export const SUBNAVS: Record<string, SubNav> = {
     types: CAMAS_TYPES,
     member: (_p, s) => s === "camas-y-cabeceras",
     typesOf: typesBy(CAMAS_TYPES, { desc: true }),
+    showEmpty: true,
+  },
+  "mesas-de-luz-y-auxiliares": {
+    slug: "mesas-de-luz-y-auxiliares",
+    allLabel: "Todas las mesas de luz y auxiliares",
+    line: "Mesas de luz y mesas auxiliares para habitaciones, livings y lobbies.",
+    types: MESAS_LUZ_TYPES,
+    member: (_p, s) => s === "mesas-de-luz-y-auxiliares",
+    typesOf: typesBy(MESAS_LUZ_TYPES, { desc: true }),
+    showEmpty: true,
+  },
+  "armarios-y-almacenamiento": {
+    slug: "armarios-y-almacenamiento",
+    allLabel: "Todo armarios y almacenamiento",
+    line: "Armarios, cómodas, vajilleros y estanterías para hoteles y restaurantes.",
+    types: ARMARIOS_TYPES,
+    member: (_p, s) => s === "armarios-y-almacenamiento",
+    typesOf: typesBy(ARMARIOS_TYPES, { desc: true }),
+    showEmpty: true,
+  },
+  "sillones": {
+    slug: "sillones",
+    allLabel: "Todos los sillones",
+    line: "Sillones y butacas para lobbies, habitaciones, salas de espera y exterior.",
+    types: SILLONES_TYPES,
+    member: (_p, s) => s === "sillones",
+    typesOf: typesBy(SILLONES_TYPES, { desc: true }),
+    showEmpty: true,
+  },
+  "sofas-y-lounge": {
+    slug: "sofas-y-lounge",
+    allLabel: "Todos los sofás y módulos",
+    line: "Sofás y módulos lounge para interior y exterior.",
+    types: SOFAS_TYPES,
+    member: (_p, s) => s === "sofas-y-lounge",
+    typesOf: typesBy(SOFAS_TYPES, { desc: true }),
+    showEmpty: true,
+  },
+  "mesas": {
+    slug: "mesas",
+    allLabel: "Todas las mesas",
+    line: "Mesas de comedor y restaurante, bases y tapas para armar a medida.",
+    types: MESAS_TYPES,
+    member: (_p, s) => s === "mesas",
+    typesOf: typesBy(MESAS_TYPES, { desc: true }),
     showEmpty: true,
   },
 };

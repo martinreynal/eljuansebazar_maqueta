@@ -238,3 +238,35 @@ export const CAMAS_TYPES: Rule[] = [
   { key: "ca-king", label: "King", test: (t) => /\bking\b|\b(180|200) ?x ?200\b/.test(t) },
   { key: "ca-sommier", label: "Sommier", test: (t) => /sommier|box ?spring/.test(t) },
 ];
+
+/* ---------- Mobiliario ---------- */
+const nm = (p: Product) => norm(p.name);
+export const MESAS_LUZ_TYPES: Rule[] = [
+  { key: "ml-luz", label: "Mesas de luz", test: (t) => /mesas? de luz|mesitas? de luz|velador/.test(t) },
+  { key: "ml-auxiliares", label: "Mesas auxiliares", test: (t) => /auxiliar|ratona|mesas? de centro|lateral|arrime/.test(t) },
+];
+export const ARMARIOS_TYPES: Rule[] = [
+  { key: "ar-armarios", label: "Armarios", test: (t) => /armario|placard|ropero/.test(t) },
+  { key: "ar-comodas", label: "Cómodas", test: (t) => /comoda|cajonera/.test(t) },
+  { key: "ar-vajilleros", label: "Vajilleros", test: (t) => /vajillero|aparador|bahiut|trinchante/.test(t) },
+  { key: "ar-estanterias", label: "Estanterías", test: (t) => /estanter|biblioteca|repisa/.test(t) },
+];
+export const SILLONES_TYPES: Rule[] = [
+  { key: "sl-individuales", label: "Sillones individuales", test: (t, p) => /^(sillon|butaca|poltrona)/.test(nm(p)) && !/exterior/.test(t) },
+  { key: "sl-exterior", label: "Exterior", test: (t, p) => /^EXT-/i.test(p.sku ?? "") || /exterior/.test(t) },
+];
+export const SOFAS_TYPES: Rule[] = [
+  { key: "so-sofas", label: "Sofás", test: (t, p) => /^sofa/.test(nm(p)) && !/exterior/.test(t) },
+  { key: "so-modulos", label: "Módulos lounge", test: (t) => /modulo|lounge|esquinero|puff|camastro/.test(t) },
+  { key: "so-exterior", label: "Exterior", test: (t, p) => /^EXT-/i.test(p.sku ?? "") || /exterior/.test(t) },
+];
+export const MESAS_TYPES: Rule[] = [
+  { key: "me-2", label: "Mesas para 2", test: (t) => /para (2|dos)\b|\b(2|dos) (personas|comensales)|\b(60|70) ?x ?(60|70)\b/.test(t) },
+  { key: "me-4", label: "Mesas para 4", test: (t) => /para (4|cuatro)\b|\b(4|cuatro) (personas|comensales)|\b(80|90) ?x ?(80|90)\b|\b120 ?x ?80\b/.test(t) },
+  { key: "me-6", label: "Mesas para 6", test: (t) => /para (6|seis)\b|\b(6|seis) (personas|comensales)|\b(160|180) ?x ?(80|90)\b/.test(t) },
+  { key: "me-bistro", label: "Mesas bistró", test: (t) => /bistro/.test(t) },
+  { key: "me-altas", label: "Mesas altas", test: (t) => /mesas? altas?|altura (de )?barra/.test(t) },
+  { key: "me-exterior", label: "Mesas de exterior", test: (t, p) => /^mesa/.test(nm(p)) && (/^EXT-/i.test(p.sku ?? "") || /exterior/.test(t)) },
+  { key: "me-bases", label: "Bases", test: (_t, p) => /^base\b/.test(nm(p)) },
+  { key: "me-tapas", label: "Tapas de mesa", test: (_t, p) => /^tapa\b/.test(nm(p)) },
+];
