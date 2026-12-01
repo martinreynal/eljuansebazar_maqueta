@@ -1,7 +1,7 @@
 import { CHAIR_TYPES, CHAIRS_SLUG, chairTypesOf, isChair } from "./chair-types";
 import type { Product } from "./types";
 import { VAJILLA_SLUG, VAJILLA_TYPES, vajillaTypesOf } from "./vajilla-types";
-import { BOWLS_TYPES, CAFE_TYPES, CRISTALERIA_TYPES, CUBIERTOS_TYPES, DECORACION_TYPES, SERVICIO_TYPES, FUENTES_TYPES, PLATOS_TYPES, typesBy } from "./bazar-types";
+import { BOWLS_TYPES, CAFE_TYPES, CAMAS_TYPES, CRISTALERIA_TYPES, CUBIERTOS_TYPES, DECORACION_TYPES, SERVICIO_TYPES, FUENTES_TYPES, PLATOS_TYPES, typesBy } from "./bazar-types";
 
 /**
  * Navegación visual por tipo dentro de una categoría (tarjetas con foto debajo del título).
@@ -112,6 +112,15 @@ export const SUBNAVS: Record<string, SubNav> = {
     types: SERVICIO_TYPES,
     member: (_p, s) => s === "servicio",
     typesOf: typesBy(SERVICIO_TYPES),
+    showEmpty: true,
+  },
+  "camas-y-cabeceras": {
+    slug: "camas-y-cabeceras",
+    allLabel: "Todas las camas",
+    line: "Camas, cabeceras y sommiers en todas las medidas, para hoteles y alojamientos.",
+    types: CAMAS_TYPES,
+    member: (_p, s) => s === "camas-y-cabeceras",
+    typesOf: typesBy(CAMAS_TYPES, { desc: true }),
     showEmpty: true,
   },
 };

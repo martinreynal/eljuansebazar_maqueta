@@ -229,3 +229,12 @@ export const SERVICIO_TYPES: Rule[] = [
     ["Termos dispensadores", /termo/], ["Baños María", /bano ?maria/], ["Estaciones de servicio", /estacion(es)? de servicio/], ["Bandejas térmicas", /bandejas? termica/],
   ]),
 ];
+
+/** Camas: por medida (individual a king) y sommiers. */
+export const CAMAS_TYPES: Rule[] = [
+  { key: "ca-individual", label: "Individual", test: (t) => /individual|\b1 plaza|una plaza|plaza y media|\b(80|90|100) ?x ?(190|200)\b/.test(t) },
+  { key: "ca-matrimonial", label: "Matrimonial", test: (t) => /matrimonial|\b2 plazas|dos plazas|\b140 ?x ?(190|200)\b/.test(t) },
+  { key: "ca-queen", label: "Queen", test: (t) => /\bqueen\b|\b160 ?x ?(190|200)\b/.test(t) },
+  { key: "ca-king", label: "King", test: (t) => /\bking\b|\b(180|200) ?x ?200\b/.test(t) },
+  { key: "ca-sommier", label: "Sommier", test: (t) => /sommier|box ?spring/.test(t) },
+];
