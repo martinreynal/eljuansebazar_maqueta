@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { HomeCatBar } from "@/components/HomeCatBar";
+import { HomeCategories } from "@/components/HomeCategories";
+import { HomeExplore, type ExploreItem } from "@/components/HomeExplore";
 import { getStore } from "@/lib/data";
 import { FEATURED } from "@/lib/featured";
 
@@ -21,11 +23,38 @@ export default async function Home() {
     const c = categories.find((x) => x.id === p.category_id);
     return [{ ...f, title: p.name, href: `/producto/${p.slug}`, catHref: c ? `/categoria/${c.slug}` : undefined, catLabel: c ? `Ver ${c.name.toLowerCase()}` : undefined }];
   });
+  // Alterna mobiliario y bazar para que el carrusel muestre variedad desde la primera tarjeta
+  const MIX = ["sillas", "mesas", "cristaleria", "vajilla", "cubiertos", "sillones", "cafe", "banquetas", "platos", "bowls", "fuentes-y-bandejas", "decoracion-y-presentacion", "servicio"];
+  const actives = categories.filter((c) => c.active && !c.is_offers).sort((a, b) => (MIX.indexOf(a.slug) + 1 || 99) - (MIX.indexOf(b.slug) + 1 || 99));
+  const explore = pickExplore(products, actives.map((c) => c.id));
   return (
     <div className="wrap home-hc">
       <h1 className="sr-only">Saggio · Equipamiento profesional para la hospitalidad</h1>
       <HomeCatBar />
       <HeroCarousel slides={slides} />
+      <HomeExplore items={explore} />
+      <HomeCategories categories={categories} products={products} />
     </div>
   );
+}
+
+/** Frase corta para la tarjeta: la primera oración de la descripción que no sea el nombre, sin el texto de colección. */
+function shortLine(p: { name: string; description: string }) {
+  const parts = p.description.split(/(?<=\.)\s+/).map((x) => x.trim().replace(/\.$/, "")).filter(Boolean);
+  const pick = parts.find((x) => x.toLowerCase() !== p.name.toLowerCase().replace(/\.$/, "") && !/colecci[oó]n|consult[aá]/i.test(x)) ?? "";
+  return pick.length > 64 ? `${pick.slice(0, 62).replace(/[\s,;:·–-]+\S*$/, "")}…` : pick;
+}
+
+/** «Explorá más productos»: productos publicados con foto, alternando categorías (primero los destacados de cada una). */
+function pickExplore(products: import("@/lib/types").Product[], catIds: string[]): ExploreItem[] {
+  const pools = catIds
+    .map((id) => products.filter((p) => p.category_id === id && p.images.length && !p.staged).sort((a, b) => Number(b.tag === "destacado") - Number(a.tag === "destacado") || Number(b.featured) - Number(a.featured)))
+    .filter((l) => l.length);
+  const out: ExploreItem[] = [];
+  for (let round = 0; out.length < 18 && round < 4; round++)
+    for (const l of pools) {
+      const p = l[round];
+      if (p && out.length < 18) out.push({ id: p.id, sku: p.sku, slug: p.slug, name: p.name, images: p.images.slice(0, 1), placeholder: p.placeholder, tag: p.tag, variants: p.variants, line: shortLine(p) });
+    }
+  return out;
 }
