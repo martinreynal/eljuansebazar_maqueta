@@ -3109,3 +3109,7 @@ body:has(.home-hc) .ftr{margin-top:0}
 @media (max-width:1280px){.hk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:900px){.hk-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
 @media (max-width:600px){.hk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hk-card{min-height:78px;padding:8px 10px 8px 8px;gap:8px}.hk-name{font-size:16px}}
+.hx-img > *{display:block;width:100%;height:100%}
+.hx-img .media-fill > img{object-fit:contain}
+.hx-body h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em}
+.hx-body p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
