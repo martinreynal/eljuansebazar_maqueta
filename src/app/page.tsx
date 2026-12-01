@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { HeroCarousel } from "@/components/HeroCarousel";
+import { HomeCatBar } from "@/components/HomeCatBar";
 import { getStore } from "@/lib/data";
 import { FEATURED } from "@/lib/featured";
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-/** Portada: solo el carrusel de productos destacados, entre el encabezado y el pie. El catálogo está en /catalogo. */
+/** Portada: barra de categorías principales y el carrusel de productos destacados, entre el encabezado y el pie. El catálogo está en /catalogo. */
 export default async function Home() {
   const { products, categories } = await getStore();
   // Solo los destacados publicados (si un producto se archiva u oculta, sale del carrusel)
@@ -23,6 +24,7 @@ export default async function Home() {
   return (
     <div className="wrap home-hc">
       <h1 className="sr-only">Saggio · Equipamiento profesional para la hospitalidad</h1>
+      <HomeCatBar />
       <HeroCarousel slides={slides} />
     </div>
   );
