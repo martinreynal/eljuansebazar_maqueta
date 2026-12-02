@@ -9,7 +9,8 @@ import { GROUPS, groupOf } from "@/lib/groups";
 import { hasSourcing } from "@/lib/sourcing";
 import type { Category, Product } from "@/lib/types";
 import { ProductImage } from "../ProductImage";
-import { SourcingPill } from "./ProductsTable";
+import { DimsPill, SourcingPill } from "./ProductsTable";
+import { hasDims } from "@/lib/dims";
 
 /** Revisión de nuevas incorporaciones: elegir categoría y dar el OK final para publicar. */
 export function NewProductsReview({ products, categories, filled }: { products: Product[]; categories: Category[]; filled: Record<string, number> }) {
@@ -22,6 +23,9 @@ export function NewProductsReview({ products, categories, filled }: { products: 
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   /** Aprobación pendiente de confirmar porque hay productos sin contracara. */
   const [ask, setAsk] = useState<string[] | null>(null);
+  /** Productos con medidas que se pueden aprobar cuando la selección incluye otros sin medidas. */
+  const [dimAsk, setDimAsk] = useState<string[] | null>(null);
+  const noDim = (ids: string[]) => ids.filter((id) => { const p = products.find((x) => x.id === id); return !p || !hasDims(p); });
   const noSrc = (ids: string[]) => ids.filter((id) => !hasSourcing(filled[id]));
   const real = categories.filter((c) => !c.is_offers);
 
@@ -35,6 +39,15 @@ export function NewProductsReview({ products, categories, filled }: { products: 
   const run = (approve: string[], discard: string[], confirmed = false) => {
     if (!approve.length && !discard.length) return;
     setMsg(null);
+    // Sin medidas no se publica: se avisa y se ofrece aprobar solo los que las tienen
+    const miss = noDim(approve);
+    if (miss.length) {
+      const ok = approve.length - miss.length, names = products.filter((p) => miss.includes(p.id)).map((p) => p.name);
+      setDimAsk(ok ? approve.filter((id) => !miss.includes(id)) : null);
+      setMsg({ ok: false, text: `${miss.length === approve.length ? (approve.length === 1 ? "Este producto no tiene" : "Ninguno tiene") : `${miss.length} de ${approve.length} no tienen`} medidas y no se pueden publicar: ${names.slice(0, 5).join(", ")}${names.length > 5 ? ` y ${names.length - 5} más` : ""}. Cargalas desde la ficha de cada producto.` });
+      return;
+    }
+    setDimAsk(null);
     // Antes de publicar: si alguno no tiene contracara, se avisa y se pide confirmar
     if (approve.length && !confirmed && noSrc(approve).length) { setAsk(approve); return; }
     setAsk(null);
@@ -57,7 +70,7 @@ export function NewProductsReview({ products, categories, filled }: { products: 
           <p>{products.length} producto{products.length === 1 ? "" : "s"} del catálogo Mobiliario Clásico esperando tu OK. No se ven en la tienda hasta que los aprobás. Podés mejorar sus fotos desde <Link href="/admin/imagenes" style={{ textDecoration: "underline" }}>Imágenes</Link> (categoría “Nuevas incorporaciones”).</p>
         </div>
       </div>
-      {msg && <div className={`adm-msg ${msg.ok ? "ok" : "bad"}`} role="status">{msg.text}</div>}
+      {msg && <div className={`adm-msg ${msg.ok ? "ok" : "bad"}`} role="status">{msg.text}{!msg.ok && dimAsk?.length ? <> <button className="btn btn-dark btn-sm" style={{ marginLeft: 8 }} disabled={pending} onClick={() => run(dimAsk, [])}><Check />Aprobar solo los {dimAsk.length} con medidas</button></> : null}</div>}
       {ask && (() => {
         const miss = noSrc(ask), names = products.filter((p) => miss.includes(p.id)).map((p) => p.name);
         return (
@@ -97,7 +110,7 @@ export function NewProductsReview({ products, categories, filled }: { products: 
             <table className="tbl">
               <thead><tr>
                 <th style={{ width: 36 }}><input type="checkbox" checked={allSel} onChange={() => setSel(allSel ? new Set() : new Set(rows.map((p) => p.id)))} aria-label="Seleccionar todos" /></th>
-                <th>Producto</th><th>Código</th><th>Contracara</th><th>Categoría al publicar</th><th style={{ textAlign: "right" }}>Acción</th>
+                <th>Producto</th><th>Código</th><th>Medidas</th><th>Contracara</th><th>Categoría al publicar</th><th style={{ textAlign: "right" }}>Acción</th>
               </tr></thead>
               <tbody>
                 {rows.map((p) => (
@@ -105,6 +118,7 @@ export function NewProductsReview({ products, categories, filled }: { products: 
                     <td><input type="checkbox" checked={sel.has(p.id)} onChange={() => toggle(p.id)} aria-label={`Seleccionar ${p.name}`} /></td>
                     <td><div className="pt"><span className="t"><ProductImage p={p} label={false} sizes="56px" /></span><span>{p.name}<small className="hint" style={{ display: "block" }}>{p.description.split(". ")[1] ?? ""}</small></span></div></td>
                     <td className="mono">{p.sku}</td>
+                    <td><DimsPill p={p} /></td>
                     <td><SourcingPill p={p} filled={filled[p.id]} /></td>
                     <td>
                       <select className="input" style={{ height: 36, minWidth: 190 }} value={cats[p.id]} onChange={(e) => setCats((c) => ({ ...c, [p.id]: e.target.value }))} aria-label={`Categoría de ${p.name}`}>

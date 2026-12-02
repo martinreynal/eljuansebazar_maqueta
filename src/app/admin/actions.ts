@@ -1,5 +1,6 @@
 "use server";
 
+import { NO_DIMS_MSG, hasDims } from "@/lib/dims";
 import type { SourcingRow } from "@/lib/sourcing";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -66,6 +67,7 @@ const ProductInput = z.object({
   description: z.string().trim().max(3000).default(""),
   materials: z.string().trim().max(300).default(""),
   dimensions: z.string().trim().max(300).default(""),
+  dimensions_approx: z.boolean().default(false),
   variants: z.array(z.string().trim().min(1).max(60)).max(30).default([]),
   price: z.number().nonnegative("El precio no puede ser negativo.").nullable(),
   old_price: z.number().nonnegative().nullable(),
@@ -92,7 +94,12 @@ export async function saveProduct(input: ProductInputT): Promise<Result<{ id: st
     const { id, ...v } = parsed.data;
     const slug = slugify(v.slug || v.name);
     if (!slug) return { ok: false, error: "No se pudo armar la dirección del producto. Revisá el nombre.", field: "name" };
-    const row = { ...v, slug, archived: false };
+    const row = { ...v, slug, archived: false, dimensions_approx: v.dimensions ? v.dimensions_approx : false };
+    // Ningún producto puede verse en la tienda sin medidas (los de Nuevas incorporaciones se controlan al aprobar)
+    if (v.visible && !v.dimensions) {
+      const staged = id ? !!(await sb.from("products").select("staged").eq("id", id).single()).data?.staged : false;
+      if (!staged) return { ok: false, error: NO_DIMS_MSG, field: "dimensions" };
+    }
     let removed: string[] = [];
     if (id) {
       const { data: prev } = await sb.from("products").select("images").eq("id", id).single();
@@ -130,6 +137,11 @@ export async function updateProductFlags(id: string, patch: z.input<typeof Flags
   try {
     const sb = await requireAdmin();
     const d = parsed.data;
+    if (d.visible === true || d.archived === false || d.staged === false) {
+      const { data: prev } = await sb.from("products").select("dimensions, visible, archived, staged").eq("id", id).single();
+      const end = { ...prev, ...d };
+      if (prev && end.visible && !end.archived && !end.staged && !hasDims(prev as { dimensions: string })) return { ok: false, error: "Este producto no tiene medidas. Cargalas desde su ficha antes de mostrarlo en la tienda." };
+    }
     const row = { ...d, ...(d.archived === false ? { archive_bin: null } : d.archived ? { archive_bin: d.archive_bin ?? "archivados" } : {}) };
     const { error } = await sb.from("products").update(row).eq("id", id);
     if (error) return fail(error);
@@ -156,6 +168,11 @@ export async function reviewNewProducts(input: { approve: { id: string; category
   if (![...input.approve.map((a) => a.id), ...input.approve.map((a) => a.category_id), ...input.discard].every((x) => uuid.safeParse(x).success)) return { ok: false, error: "Datos inválidos." };
   try {
     const sb = await requireAdmin();
+    if (input.approve.length) {
+      const { data } = await sb.from("products").select("name, dimensions").in("id", input.approve.map((a) => a.id));
+      const miss = (data ?? []).filter((p) => !hasDims(p as { dimensions: string })).map((p) => p.name as string);
+      if (miss.length) return { ok: false, error: `No se puede publicar sin medidas: ${miss.slice(0, 5).join(", ")}${miss.length > 5 ? ` y ${miss.length - 5} más` : ""}. Cargalas desde la ficha del producto.` };
+    }
     for (const a of input.approve) {
       const { error } = await sb.from("products").update({ staged: false, visible: true, archived: false, category_id: a.category_id }).eq("id", a.id);
       if (error) return fail(error);

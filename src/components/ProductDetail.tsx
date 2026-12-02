@@ -96,6 +96,7 @@ export function ProductDetail({ p, category, group, subtype, settings, base }: {
     ...(category ? [["Categoría", <Link key="c" href={`/categoria/${category.slug}`}>{category.name}</Link>] as [string, React.ReactNode]] : []),
     ...(subtype ? [["Tipo", <Link key="t" href={subtype.href}>{subtype.label}</Link>] as [string, React.ReactNode]] : []),
     ...specs.map((s) => [s.label, s.value] as [string, React.ReactNode]),
+    ...(p.dimensions_approx && p.dimensions ? [["Nota", "Medidas aproximadas, a confirmar"] as [string, React.ReactNode]] : []),
     ...(p.variants.length > 1 ? [["Variantes", p.variants.join(" · ")] as [string, React.ReactNode]] : []),
     ...(features.length ? [["Características", features.map((f) => FEATURE_LABEL[f]).join(" · ")] as [string, React.ReactNode]] : []),
   ];
@@ -167,6 +168,7 @@ export function ProductDetail({ p, category, group, subtype, settings, base }: {
               {specs.slice(0, 4).map((s) => <div key={s.label + s.value}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
             </dl>
           )}
+          {p.dimensions_approx && p.dimensions && <p className="pdx-approx">Medidas aproximadas, a confirmar al consultar.</p>}
 
           {p.variants.length > 0 && (
             <div className="pdx-var">

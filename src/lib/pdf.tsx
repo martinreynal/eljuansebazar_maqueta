@@ -95,7 +95,7 @@ export function CatalogPdf({ data, images, base }: { data: StoreData; images: Pd
                   <Link src={`${base}/producto/${p.slug}`} style={{ color: C.ink, textDecoration: "none" }}><Text style={s.name}>{p.name}</Text></Link>
                   {p.description ? <Text style={s.desc}>{p.description}</Text> : null}
                   {p.materials ? <View style={s.spec}><Text style={s.specK}>Materiales</Text><Text style={{ flex: 1 }}>{p.materials}</Text></View> : null}
-                  {p.dimensions ? <View style={s.spec}><Text style={s.specK}>Medidas</Text><Text style={{ flex: 1 }}>{p.dimensions}</Text></View> : null}
+                  {p.dimensions ? <View style={s.spec}><Text style={s.specK}>Medidas</Text><Text style={{ flex: 1 }}>{p.dimensions}{p.dimensions_approx ? " (aprox., a confirmar)" : ""}</Text></View> : null}
                   {p.variants.length ? <View style={s.spec}><Text style={s.specK}>Variantes</Text><Text style={{ flex: 1 }}>{p.variants.join(" · ")}</Text></View> : null}
                 </View>
               );

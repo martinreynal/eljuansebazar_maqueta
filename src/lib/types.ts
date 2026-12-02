@@ -13,6 +13,8 @@ export type Product = {
   description: string;
   materials: string;
   dimensions: string;
+  /** Medidas aproximadas de referencia, a confirmar. */
+  dimensions_approx?: boolean;
   variants: string[];
   price: number | null;
   old_price: number | null;

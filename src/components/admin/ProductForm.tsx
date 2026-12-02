@@ -9,6 +9,7 @@ import type { Category, Product } from "@/lib/types";
 import { ImageUploader } from "./ImageUploader";
 import { subnavOfProduct } from "@/lib/subnav";
 import { ALL_FIELDS, hasSourcing } from "@/lib/sourcing";
+import { NO_DIMS_MSG } from "@/lib/dims";
 
 const num = (s: string) => (s.trim() === "" ? null : Number(s.replace(/\./g, "").replace(",", ".")));
 
@@ -17,7 +18,7 @@ export function ProductForm({ product, categories, filled = 0 }: { product: Prod
   const p = product;
   const [f, setF] = useState({
     name: p?.name ?? "", sku: p?.sku ?? "", slug: p?.slug ?? "", category_id: p?.category_id ?? categories.find((c) => !c.is_offers)?.id ?? "",
-    description: p?.description ?? "", materials: p?.materials ?? "", dimensions: p?.dimensions ?? "", variants: (p?.variants ?? []).join(", "),
+    description: p?.description ?? "", materials: p?.materials ?? "", dimensions: p?.dimensions ?? "", dimensions_approx: p?.dimensions_approx ?? false, variants: (p?.variants ?? []).join(", "),
     price: p?.price != null ? String(p.price) : "", old_price: p?.old_price != null ? String(p.old_price) : "",
     price_visible: p?.price_visible ?? true, availability: p?.availability ?? "disponible", stock: p?.stock != null ? String(p.stock) : "",
     tag: p?.tag ?? "", featured: p?.featured ?? false, visible: p?.visible ?? true, images: p?.images ?? [],
@@ -34,10 +35,11 @@ export function ProductForm({ product, categories, filled = 0 }: { product: Prod
     setErr(null);
     const price = num(f.price), old = num(f.old_price), stock = num(f.stock);
     if (Number.isNaN(price)) return setErr({ text: "El precio tiene que ser un número.", field: "price" });
+    if (f.visible && !f.dimensions.trim() && !p?.staged) return setErr({ text: NO_DIMS_MSG, field: "dimensions" });
     if (Number.isNaN(stock) || (stock != null && !Number.isInteger(stock))) return setErr({ text: "El stock tiene que ser un número entero.", field: "stock" });
     const input: ProductInputT = {
       id: p?.id, name: f.name, sku: f.sku, slug: f.slug || undefined, category_id: f.category_id, description: f.description, materials: f.materials,
-      dimensions: f.dimensions, variants: f.variants.split(",").map((s) => s.trim()).filter(Boolean), price, old_price: Number.isNaN(old) ? null : old,
+      dimensions: f.dimensions, dimensions_approx: f.dimensions_approx, variants: f.variants.split(",").map((s) => s.trim()).filter(Boolean), price, old_price: Number.isNaN(old) ? null : old,
       price_visible: f.price_visible, availability: f.availability, stock, tag: f.tag, featured: f.featured, visible: f.visible, images: f.images,
       model_url: f.model_url.trim() || null, chair_tags: f.chair_tags as ProductInputT["chair_tags"],
     };
@@ -73,7 +75,13 @@ export function ProductForm({ product, categories, filled = 0 }: { product: Prod
           <div className="field"><label htmlFor="pf-cat">Categoría *</label><select className={inputCls("category_id")} id="pf-cat" value={f.category_id} onChange={(e) => set("category_id", e.target.value)}>{categories.filter((c) => !c.is_offers).map((c) => <option key={c.id} value={c.id}>{c.name}{c.active ? "" : " (inactiva)"}</option>)}</select>{fieldErr("category_id")}</div>
           <div className="field full"><label htmlFor="pf-desc">Descripción</label><textarea className="input" id="pf-desc" rows={4} value={f.description} onChange={(e) => set("description", e.target.value)} /><span className="hint">La primera oración se usa como descripción corta en las tarjetas.</span></div>
           <div className="field"><label htmlFor="pf-mat">Materiales</label><input className="input" id="pf-mat" value={f.materials} onChange={(e) => set("materials", e.target.value)} /></div>
-          <div className="field"><label htmlFor="pf-dim">Dimensiones</label><input className="input" id="pf-dim" value={f.dimensions} onChange={(e) => set("dimensions", e.target.value)} /></div>
+          <div className="field">
+            <label htmlFor="pf-dim">Medidas *</label>
+            <input className={inputCls("dimensions")} id="pf-dim" value={f.dimensions} onChange={(e) => set("dimensions", e.target.value)} placeholder="Ej: Ø 27 cm · alto 2,5 cm — o 45 × 52 × 82 cm" aria-describedby="pf-dim-h" />
+            {fieldErr("dimensions")}
+            <span className="hint" id="pf-dim-h">Obligatorias para publicar. Separá cada dato con « · ».</span>
+            <label className="check" style={{ marginTop: 6 }}><input type="checkbox" checked={f.dimensions_approx} onChange={(e) => set("dimensions_approx", e.target.checked)} />Medidas aproximadas (en la ficha se muestran «a confirmar»)</label>
+          </div>
           <div className="field full"><label htmlFor="pf-var">Colores o variantes</label><input className="input" id="pf-var" value={f.variants} onChange={(e) => set("variants", e.target.value)} placeholder="Ej: Blanco, Gris, Negro" /><span className="hint">Separadas por coma.</span></div>
         </div>
       </div>

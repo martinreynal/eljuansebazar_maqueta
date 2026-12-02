@@ -2,11 +2,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Check, ChevronDown, ClipboardList, Pencil, Plus, Search, Star, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, ClipboardList, Pencil, Plus, Ruler, Search, Star, Trash2, X } from "lucide-react";
 import { deleteProduct, updateProductFlags } from "@/app/admin/actions";
 import { AVAILABILITY, TAGS, money, searchable } from "@/lib/format";
 import { GROUPS, groupOf } from "@/lib/groups";
 import { hasSourcing } from "@/lib/sourcing";
+import { hasDims } from "@/lib/dims";
 import type { Category, Product } from "@/lib/types";
 import { ProductImage } from "../ProductImage";
 
@@ -66,11 +67,22 @@ export function SourcingPill({ p, filled }: { p: Product; filled: number | undef
   );
 }
 
+/** Estado de las medidas: obligatorias para publicar; las aproximadas se marcan aparte. */
+export function DimsPill({ p }: { p: Product }) {
+  const ok = hasDims(p);
+  return (
+    <Link href={`/admin/productos/${p.id}`} className={`pill ${!ok ? "bad" : p.dimensions_approx ? "warn" : "ok"}`} title={ok ? p.dimensions : `Cargar las medidas de ${p.name}`} style={{ textDecoration: "none", whiteSpace: "nowrap" }}>
+      {!ok ? "Sin medidas" : p.dimensions_approx ? "Aprox." : "Cargadas"}
+    </Link>
+  );
+}
+
 export function ProductsTable({ products, categories, filled }: { products: Product[]; categories: Category[]; filled: Record<string, number> }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [show, setShow] = useState<"activos" | "archivados" | "rearchivados">("activos");
   const [noSrc, setNoSrc] = useState(false);
+  const [noDim, setNoDim] = useState<"" | "sin" | "aprox">("");
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
@@ -106,8 +118,9 @@ export function ProductsTable({ products, categories, filled }: { products: Prod
       .map((p) => (catOverride[p.id] ? { ...p, category_id: catOverride[p.id] } : p))
       .filter((p) => (show === "activos" ? !p.archived : p.archived && binOf(p) === show))
       .filter((p) => !noSrc || !hasSourcing(filled[p.id]))
+      .filter((p) => !noDim || (noDim === "sin" ? !hasDims(p) : hasDims(p) && !!p.dimensions_approx))
       .filter((p) => !w.length || w.every((x) => searchable(`${p.name} ${p.sku}`).includes(x)));
-  }, [products, q, show, gone, catOverride, noSrc, filled]);
+  }, [products, q, show, gone, catOverride, noSrc, noDim, filled]);
 
   const flag = (p: Product, patch: Parameters<typeof updateProductFlags>[1], ok: string) =>
     start(async () => {
@@ -119,11 +132,14 @@ export function ProductsTable({ products, categories, filled }: { products: Prod
   const visibleCount = products.filter((p) => p.visible && !p.archived && p.availability !== "discontinuado").length;
   const shownBin = products.filter((p) => (show === "activos" ? !p.archived : p.archived && binOf(p) === show));
   const noSrcCount = shownBin.filter((p) => !hasSourcing(filled[p.id])).length;
+  const noDimCount = shownBin.filter((p) => !hasDims(p)).length;
+  const approxCount = shownBin.filter((p) => hasDims(p) && p.dimensions_approx).length;
+  const noDimLive = products.filter((p) => p.visible && !p.archived && !p.staged && !hasDims(p)).length;
   const noSrcActive = products.filter((p) => !p.archived && !hasSourcing(filled[p.id])).length;
   return (
     <>
       <div className="adm-h">
-        <div><h2>Listado de productos</h2><p>{products.filter((p) => !p.archived).length} productos · {visibleCount} publicados en la tienda · {noSrcActive ? <b style={{ color: "var(--bad)" }}>{noSrcActive} sin contracara</b> : "todos con contracara"}</p></div>
+        <div><h2>Listado de productos</h2><p>{products.filter((p) => !p.archived).length} productos · {visibleCount} publicados en la tienda · {noSrcActive ? <b style={{ color: "var(--bad)" }}>{noSrcActive} sin contracara</b> : "todos con contracara"} · {noDimLive ? <b style={{ color: "var(--bad)" }}>{noDimLive} publicados sin medidas</b> : "todos con medidas"}</p></div>
         <Link className="btn btn-dark" href="/admin/productos/nuevo"><Plus />Nuevo producto</Link>
       </div>
       {msg && <div className={`adm-msg ${msg.ok ? "ok" : "bad"}`} role="status">{msg.text}</div>}
@@ -137,10 +153,16 @@ export function ProductsTable({ products, categories, filled }: { products: Prod
         <button type="button" className="btn btn-ghost btn-sm" aria-pressed={noSrc} onClick={() => setNoSrc((v) => !v)} style={noSrc ? { background: "var(--ink)", color: "var(--surface)" } : undefined} title="Mostrar solo los productos que todavía no tienen datos en la contracara">
           <ClipboardList />Sin contracara ({noSrcCount})
         </button>
+        <button type="button" className="btn btn-ghost btn-sm" aria-pressed={noDim === "sin"} onClick={() => setNoDim((v) => (v === "sin" ? "" : "sin"))} style={noDim === "sin" ? { background: "var(--ink)", color: "var(--surface)" } : undefined} title="Mostrar solo los productos que no tienen medidas cargadas">
+          <Ruler />Sin medidas ({noDimCount})
+        </button>
+        <button type="button" className="btn btn-ghost btn-sm" aria-pressed={noDim === "aprox"} onClick={() => setNoDim((v) => (v === "aprox" ? "" : "aprox"))} style={noDim === "aprox" ? { background: "var(--ink)", color: "var(--surface)" } : undefined} title="Productos con medidas aproximadas, a confirmar">
+          Medidas aprox. ({approxCount})
+        </button>
       </div>
       <div className="tbl-wrap" aria-busy={pending}>
         <table className="tbl">
-          <thead><tr><th>Producto</th><th>SKU</th><th>Categoría</th><th className="num">Precio</th><th>Estado</th><th>Contracara</th><th>Destacado</th><th>Visible</th><th /></tr></thead>
+          <thead><tr><th>Producto</th><th>SKU</th><th>Categoría</th><th className="num">Precio</th><th>Estado</th><th>Medidas</th><th>Contracara</th><th>Destacado</th><th>Visible</th><th /></tr></thead>
           <tbody>
             {rows.map((p) => (
               <tr key={p.id} className={p.visible ? "" : "muted"}>
@@ -149,6 +171,7 @@ export function ProductsTable({ products, categories, filled }: { products: Prod
                 <td><CategoryPicker p={p} categories={categories} disabled={pending} onPick={(id) => moveTo(p, id)} /></td>
                 <td className="num">{p.price != null ? money(p.price) : "—"}</td>
                 <td>{availPill(p.availability)}</td>
+                <td><DimsPill p={p} /></td>
                 <td><SourcingPill p={p} filled={filled[p.id]} /></td>
                 <td>
                   <button className="icon-btn" aria-pressed={p.featured} aria-label={`${p.featured ? "Quitar de" : "Marcar como"} destacado`} onClick={() => flag(p, { featured: !p.featured }, p.featured ? "Quitado de destacados." : "Marcado como destacado.")}>
@@ -176,7 +199,7 @@ export function ProductsTable({ products, categories, filled }: { products: Prod
                 </td>
               </tr>
             ))}
-            {!rows.length && <tr><td colSpan={9} style={{ textAlign: "center", padding: 32, color: "var(--muted)" }}>{q ? "No hay productos que coincidan con la búsqueda." : noSrc ? "Todos los productos de esta vista tienen contracara." : show === "archivados" ? "No hay productos archivados." : show === "rearchivados" ? "No hay productos rearchivados." : "Todavía no cargaste productos."}</td></tr>}
+            {!rows.length && <tr><td colSpan={10} style={{ textAlign: "center", padding: 32, color: "var(--muted)" }}>{q ? "No hay productos que coincidan con la búsqueda." : noDim === "sin" ? "Todos los productos de esta vista tienen medidas." : noDim === "aprox" ? "No hay productos con medidas aproximadas en esta vista." : noSrc ? "Todos los productos de esta vista tienen contracara." : show === "archivados" ? "No hay productos archivados." : show === "rearchivados" ? "No hay productos rearchivados." : "Todavía no cargaste productos."}</td></tr>}
           </tbody>
         </table>
       </div>
