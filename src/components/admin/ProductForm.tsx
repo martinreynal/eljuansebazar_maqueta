@@ -9,7 +9,7 @@ import type { Category, Product } from "@/lib/types";
 import { ImageUploader } from "./ImageUploader";
 import { subnavOfProduct } from "@/lib/subnav";
 import { ALL_FIELDS, hasSourcing } from "@/lib/sourcing";
-import { NO_DIMS_MSG } from "@/lib/dims";
+import { NO_DIMS_MSG, hasDims } from "@/lib/dims";
 
 const num = (s: string) => (s.trim() === "" ? null : Number(s.replace(/\./g, "").replace(",", ".")));
 
@@ -35,7 +35,7 @@ export function ProductForm({ product, categories, filled = 0 }: { product: Prod
     setErr(null);
     const price = num(f.price), old = num(f.old_price), stock = num(f.stock);
     if (Number.isNaN(price)) return setErr({ text: "El precio tiene que ser un número.", field: "price" });
-    if (f.visible && !f.dimensions.trim() && !p?.staged) return setErr({ text: NO_DIMS_MSG, field: "dimensions" });
+    if (f.visible && !hasDims({ dimensions: f.dimensions }) && !p?.staged) return setErr({ text: NO_DIMS_MSG, field: "dimensions" });
     if (Number.isNaN(stock) || (stock != null && !Number.isInteger(stock))) return setErr({ text: "El stock tiene que ser un número entero.", field: "stock" });
     const input: ProductInputT = {
       id: p?.id, name: f.name, sku: f.sku, slug: f.slug || undefined, category_id: f.category_id, description: f.description, materials: f.materials,

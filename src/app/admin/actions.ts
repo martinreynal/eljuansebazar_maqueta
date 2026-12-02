@@ -96,7 +96,7 @@ export async function saveProduct(input: ProductInputT): Promise<Result<{ id: st
     if (!slug) return { ok: false, error: "No se pudo armar la dirección del producto. Revisá el nombre.", field: "name" };
     const row = { ...v, slug, archived: false, dimensions_approx: v.dimensions ? v.dimensions_approx : false };
     // Ningún producto puede verse en la tienda sin medidas (los de Nuevas incorporaciones se controlan al aprobar)
-    if (v.visible && !v.dimensions) {
+    if (v.visible && !hasDims(v)) {
       const staged = id ? !!(await sb.from("products").select("staged").eq("id", id).single()).data?.staged : false;
       if (!staged) return { ok: false, error: NO_DIMS_MSG, field: "dimensions" };
     }
