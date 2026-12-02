@@ -1,4 +1,5 @@
 import { DisplayOrderEditor } from "@/components/admin/DisplayOrderEditor";
+import { fetchAll } from "@/lib/fetch-all";
 import { getAdmin } from "@/lib/auth";
 import { DESIGN_DEFAULTS } from "@/lib/data";
 import { siteUrl } from "@/lib/env";
@@ -13,7 +14,7 @@ export default async function OrdenAdmin() {
   if (a.state !== "admin") return null;
   const [c, p, s] = await Promise.all([
     a.sb.from("categories").select("*").eq("active", true).eq("is_offers", false).order("position"),
-    a.sb.from("products").select("*").eq("visible", true).eq("archived", false).order("created_at", { ascending: false }),
+    fetchAll(() => a.sb.from("products").select("*").eq("visible", true).eq("archived", false).order("created_at", { ascending: false }).order("id")),
     a.sb.from("settings").select("*").eq("id", 1).maybeSingle(),
   ]);
   const products = ((p.data ?? []) as Product[]).filter((x) => !x.staged).map((x) => ({ ...x, price: x.price == null ? null : Number(x.price), old_price: x.old_price == null ? null : Number(x.old_price) }));

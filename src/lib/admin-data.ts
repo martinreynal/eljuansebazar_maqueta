@@ -1,4 +1,5 @@
 import "server-only";
+import { fetchAll } from "./fetch-all";
 import { DESIGN_DEFAULTS } from "./data";
 import { requireAdmin } from "./auth";
 import { ALL_FIELDS, countFilled, type SourcingValues } from "./sourcing";
@@ -7,7 +8,7 @@ import type { Category, CustomWork, Faq, Product, Settings } from "./types";
 /** Cuántos datos de contracara tiene cargados cada producto (0 = «Sin contracara»). */
 export async function sourcingFilled(): Promise<Record<string, number>> {
   const sb = await requireAdmin();
-  const { data, error } = await sb.from("product_sourcing").select(["product_id", ...ALL_FIELDS].join(", "));
+  const { data, error } = await fetchAll(() => sb.from("product_sourcing").select(["product_id", ...ALL_FIELDS].join(", ")).order("product_id"));
   if (error) throw new Error(error.message);
   return Object.fromEntries(((data ?? []) as unknown as (Partial<SourcingValues> & { product_id: string })[]).map((r) => [r.product_id, countFilled(r, ALL_FIELDS)]));
 }
@@ -16,7 +17,7 @@ export async function sourcingFilled(): Promise<Record<string, number>> {
 export async function adminData() {
   const sb = await requireAdmin();
   const [p, c, s, f, w] = await Promise.all([
-    sb.from("products").select("*").order("created_at", { ascending: false }),
+    fetchAll(() => sb.from("products").select("*").order("created_at", { ascending: false }).order("id")),
     sb.from("categories").select("*").order("position"),
     sb.from("settings").select("*").eq("id", 1).single(),
     sb.from("faqs").select("*").order("position"),

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { fetchAll } from "@/lib/fetch-all";
 import { IngesSheet } from "@/components/admin/IngesSheet";
 import { getAdmin } from "@/lib/auth";
 import type { SourcingRow } from "@/lib/sourcing";
@@ -15,7 +16,7 @@ export default async function PlanillaInges({ params }: { params: Promise<{ id: 
   const [{ data: p }, { data: s }, { data: all }] = await Promise.all([
     a.sb.from("products").select("id, sku, slug, name, description, images, placeholder, category_id, materials, dimensions, visible, archived, categories(name)").eq("id", id).maybeSingle(),
     a.sb.from("product_sourcing").select("*").eq("product_id", id).maybeSingle(),
-    a.sb.from("products").select("id, sku").or("archived.eq.false,archive_bin.eq.archivados").order("sku"),
+    fetchAll(() => a.sb.from("products").select("id, sku").or("archived.eq.false,archive_bin.eq.archivados").order("sku").order("id")),
   ]);
   if (!p) notFound();
   const list = all ?? [];

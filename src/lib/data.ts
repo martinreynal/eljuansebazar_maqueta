@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { fetchAll } from "./fetch-all";
 import { demoStore } from "./demo";
 import { hasSupabase } from "./env";
 import { publicClient } from "./supabase/public";
@@ -18,7 +19,7 @@ export const getStore = cache(async (): Promise<StoreData> => {
   const [s, c, p, f, w] = await Promise.all([
     sb.from("settings").select("*").eq("id", 1).maybeSingle(),
     sb.from("categories").select("*").order("position"),
-    sb.from("products").select("*").order("created_at", { ascending: false }),
+    fetchAll(() => sb.from("products").select("*").order("created_at", { ascending: false }).order("id")),
     sb.from("faqs").select("*").order("position"),
     sb.from("custom_works").select("*").order("position"),
   ]);
