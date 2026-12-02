@@ -120,6 +120,36 @@ export async function saveProduct(input: ProductInputT): Promise<Result<{ id: st
   }
 }
 
+// ---------------------------------------------------------------- medidas
+
+const DimItem = z.object({
+  sku: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{2,20}$/),
+  dimensions: z.string().trim().min(1, "Las medidas no pueden quedar vacías.").max(300),
+  approx: z.boolean(),
+});
+
+/** Carga de medidas en lote (planilla o edición rápida). Solo toca medidas: nada más del producto cambia. */
+export async function saveDimensions(items: z.input<typeof DimItem>[]): Promise<Result<{ saved: number; missing: string[] }>> {
+  const parsed = z.array(DimItem).min(1).max(2000).safeParse(items);
+  if (!parsed.success) return zodFail(parsed.error);
+  try {
+    const sb = await requireAdmin();
+    let saved = 0;
+    const missing: string[] = [];
+    for (const it of parsed.data) {
+      const { data, error } = await sb.from("products").update({ dimensions: it.dimensions, dimensions_approx: it.approx }).eq("sku", it.sku).select("id");
+      if (error) return fail(error);
+      if (data?.length) saved++; else missing.push(it.sku);
+    }
+    const conf = parsed.data.filter((x) => !x.approx).length;
+    await logChange(sb, "Productos", `Medidas actualizadas: ${saved} producto${saved === 1 ? "" : "s"}`, `${conf} confirmadas como reales · ${parsed.data.length - conf} aproximadas${missing.length ? ` · SKU no encontrados: ${missing.slice(0, 20).join(", ")}` : ""}`);
+    refresh();
+    return { ok: true, data: { saved, missing } };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
 const Flags = z.object({
   visible: z.boolean().optional(),
   featured: z.boolean().optional(),

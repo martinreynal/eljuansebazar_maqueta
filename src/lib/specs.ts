@@ -57,7 +57,12 @@ export function specsOf(p: Product, catSlug?: string): Spec[] {
     else if (/^profundidad\b/.test(s)) out.push({ label: "Profundidad", value: val(raw) });
     else if (/^asiento\b/.test(s)) out.push({ label: "Altura de asiento", value: val(raw) });
     else if (/^(ø|diametro)/.test(s) || raw.startsWith("Ø")) out.push({ label: "Diámetro", value: val(raw) });
-    else if (/\b(ml|cc|oz|l|litros?)\b/.test(s)) out.push({ label: "Capacidad", value: raw });
+    else if (!/^capacidad\b/.test(s) && /^[a-záéíóúñü][a-záéíóúñü ]*?\s(?=Ø|\d)/i.test(raw)) {
+      // Pieza con su medida: «plato playo Ø 27 cm», «mug 350 ml», «hoja 12,7 cm»
+      const m = raw.match(/^([a-záéíóúñü][a-záéíóúñü ]*?)\s((?:Ø|\d).*)$/i)!;
+      out.push({ label: cap(m[1]), value: m[2] });
+    }
+    else if (/\b(ml|cc|oz|l|litros?)\b/.test(s)) out.push({ label: "Capacidad", value: val(raw) });
     else if (/\d\s*[x×]\s*\d/.test(s)) out.push({ label: "Medidas", value: raw.replace(/\s*[x×]\s*/g, " × ") });
     else if (/^\d+([.,]\d+)?\s*(cm|mm|m)$/.test(s)) {
       // Una sola medida: diámetro en platos y bowls redondos, largo en cubiertos y utensilios

@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, ClipboardList, FolderTree, Package } from "lucide-react";
+import { Boxes, ClipboardList, FolderTree, Package, Ruler } from "lucide-react";
 
 /** Secciones que forman parte de «Productos» en el panel. */
 export const PRODUCT_TABS = [
   { href: "/admin/productos", Icon: Package, label: "Listado", line: "Alta, edición y publicación" },
   { href: "/admin/categorias", Icon: FolderTree, label: "Categorías", line: "Grupos, orden y portadas" },
   { href: "/admin/disponibilidad", Icon: Boxes, label: "Disponibilidad", line: "Stock y estado" },
+  { href: "/admin/medidas", Icon: Ruler, label: "Medidas", line: "Planilla para confirmar" },
   { href: "/admin/contracara", Icon: ClipboardList, label: "Contracara", line: "Compra y logística" },
 ] as const;
 export const isProductsArea = (path: string) => PRODUCT_TABS.some((t) => path === t.href || path.startsWith(`${t.href}/`));
