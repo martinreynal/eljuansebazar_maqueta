@@ -51,3 +51,11 @@ export const BUY_FIELDS: (keyof SourcingValues)[] = ["link", "cost", "moq", "lea
 /** Los datos de la planilla INGES (la foto sale de la ficha del producto). */
 export const INGES_FIELDS: (keyof SourcingValues)[] = ["customs_name", "customs_description", "origin", "material_composition", "total_pcs", "units_per_box", "total_cartons", "box_dimensions", "total_cbm", "cost", "net_weight_g", "shipping_mode", "loading_port", "lead_time"];
 export const countFilled = (r: Partial<SourcingValues> | undefined, fields: (keyof SourcingValues)[]) => (r ? fields.filter((k) => has(r, k)).length : 0);
+
+/** Datos de compra + planilla INGES, sin repetir los que comparten las dos listas. */
+export const ALL_FIELDS: (keyof SourcingValues)[] = [...new Set<keyof SourcingValues>([...BUY_FIELDS, ...INGES_FIELDS])];
+/**
+ * «Sin contracara»: la fila existe (se crea sola al dar de alta el producto) pero no tiene ningún dato cargado.
+ * Es el mismo criterio que el filtro «Sin datos» de Contracara.
+ */
+export const hasSourcing = (filled: number | undefined) => (filled ?? 0) > 0;

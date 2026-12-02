@@ -2,15 +2,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
-import { Check, Search, X } from "lucide-react";
+import { AlertTriangle, Check, Search, X } from "lucide-react";
 import { reviewNewProducts } from "@/app/admin/actions";
 import { searchable } from "@/lib/format";
 import { GROUPS, groupOf } from "@/lib/groups";
+import { hasSourcing } from "@/lib/sourcing";
 import type { Category, Product } from "@/lib/types";
 import { ProductImage } from "../ProductImage";
+import { SourcingPill } from "./ProductsTable";
 
 /** Revisión de nuevas incorporaciones: elegir categoría y dar el OK final para publicar. */
-export function NewProductsReview({ products, categories }: { products: Product[]; categories: Category[] }) {
+export function NewProductsReview({ products, categories, filled }: { products: Product[]; categories: Category[]; filled: Record<string, number> }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [q, setQ] = useState("");
@@ -18,6 +20,9 @@ export function NewProductsReview({ products, categories }: { products: Product[
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [cats, setCats] = useState<Record<string, string>>(() => Object.fromEntries(products.map((p) => [p.id, p.category_id ?? ""])));
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  /** Aprobación pendiente de confirmar porque hay productos sin contracara. */
+  const [ask, setAsk] = useState<string[] | null>(null);
+  const noSrc = (ids: string[]) => ids.filter((id) => !hasSourcing(filled[id]));
   const real = categories.filter((c) => !c.is_offers);
 
   const rows = useMemo(() => {
@@ -27,9 +32,12 @@ export function NewProductsReview({ products, categories }: { products: Product[
   const allSel = rows.length > 0 && rows.every((p) => sel.has(p.id));
   const toggle = (id: string) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
-  const run = (approve: string[], discard: string[]) => {
+  const run = (approve: string[], discard: string[], confirmed = false) => {
     if (!approve.length && !discard.length) return;
     setMsg(null);
+    // Antes de publicar: si alguno no tiene contracara, se avisa y se pide confirmar
+    if (approve.length && !confirmed && noSrc(approve).length) { setAsk(approve); return; }
+    setAsk(null);
     start(async () => {
       const r = await reviewNewProducts({ approve: approve.map((id) => ({ id, category_id: cats[id] })), discard });
       if (r.ok) {
@@ -50,6 +58,25 @@ export function NewProductsReview({ products, categories }: { products: Product[
         </div>
       </div>
       {msg && <div className={`adm-msg ${msg.ok ? "ok" : "bad"}`} role="status">{msg.text}</div>}
+      {ask && (() => {
+        const miss = noSrc(ask), names = products.filter((p) => miss.includes(p.id)).map((p) => p.name);
+        return (
+          <div className="adm-msg bad" role="alertdialog" aria-label="Productos sin contracara" style={{ display: "block" }}>
+            <p style={{ margin: 0, display: "flex", gap: 8, alignItems: "flex-start" }}>
+              <AlertTriangle aria-hidden style={{ flex: "none", width: 18, marginTop: 2 }} />
+              <span>
+                <b>{miss.length === ask.length ? (ask.length === 1 ? "Este producto no tiene" : `Ninguno de los ${ask.length} productos tiene`) : `${miss.length} de los ${ask.length} productos no tienen`} contracara</b> (proveedor, costo, pedido mínimo, datos de importación).
+                {" "}{names.slice(0, 5).join(", ")}{names.length > 5 ? ` y ${names.length - 5} más` : ""}. ¿Los publicás igual? Podés completarla después desde Contracara.
+              </span>
+            </p>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+              <button className="btn btn-dark btn-sm" disabled={pending} onClick={() => run(ask, [], true)}><Check />Publicar igual</button>
+              {miss.length < ask.length && <button className="btn btn-ghost btn-sm" disabled={pending} onClick={() => run(ask.filter((id) => !miss.includes(id)), [], true)}>Publicar solo los {ask.length - miss.length} con contracara</button>}
+              <button className="btn btn-ghost btn-sm" onClick={() => setAsk(null)}><X />Cancelar</button>
+            </div>
+          </div>
+        );
+      })()}
       {products.length === 0 ? (
         <div className="panel"><p className="hint">No hay nuevas incorporaciones pendientes.</p></div>
       ) : (
@@ -70,7 +97,7 @@ export function NewProductsReview({ products, categories }: { products: Product[
             <table className="tbl">
               <thead><tr>
                 <th style={{ width: 36 }}><input type="checkbox" checked={allSel} onChange={() => setSel(allSel ? new Set() : new Set(rows.map((p) => p.id)))} aria-label="Seleccionar todos" /></th>
-                <th>Producto</th><th>Código</th><th>Categoría al publicar</th><th style={{ textAlign: "right" }}>Acción</th>
+                <th>Producto</th><th>Código</th><th>Contracara</th><th>Categoría al publicar</th><th style={{ textAlign: "right" }}>Acción</th>
               </tr></thead>
               <tbody>
                 {rows.map((p) => (
@@ -78,6 +105,7 @@ export function NewProductsReview({ products, categories }: { products: Product[
                     <td><input type="checkbox" checked={sel.has(p.id)} onChange={() => toggle(p.id)} aria-label={`Seleccionar ${p.name}`} /></td>
                     <td><div className="pt"><span className="t"><ProductImage p={p} label={false} sizes="56px" /></span><span>{p.name}<small className="hint" style={{ display: "block" }}>{p.description.split(". ")[1] ?? ""}</small></span></div></td>
                     <td className="mono">{p.sku}</td>
+                    <td><SourcingPill p={p} filled={filled[p.id]} /></td>
                     <td>
                       <select className="input" style={{ height: 36, minWidth: 190 }} value={cats[p.id]} onChange={(e) => setCats((c) => ({ ...c, [p.id]: e.target.value }))} aria-label={`Categoría de ${p.name}`}>
                         {GROUPS.map((g) => (

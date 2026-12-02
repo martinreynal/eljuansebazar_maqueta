@@ -6,7 +6,8 @@ export const metadata = { title: "Contracara de productos" };
 export const dynamic = "force-dynamic";
 
 /** Panel · Contracara: datos internos de compra y logística de cada producto (no se publican). */
-export default async function ContracaraAdmin() {
+export default async function ContracaraAdmin({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const { q } = await searchParams;
   const a = await getAdmin();
   if (a.state !== "admin") return null;
   const [p, c, s] = await Promise.all([
@@ -14,5 +15,5 @@ export default async function ContracaraAdmin() {
     a.sb.from("categories").select("*").order("position"),
     a.sb.from("product_sourcing").select("*"),
   ]);
-  return <SourcingTable products={(p.data ?? []) as Product[]} categories={(c.data ?? []) as Category[]} rows={(s.data ?? []) as SourcingRow[]} />;
+  return <SourcingTable products={(p.data ?? []) as Product[]} categories={(c.data ?? []) as Category[]} rows={(s.data ?? []) as SourcingRow[]} initialQ={typeof q === "string" ? q.slice(0, 80) : ""} />;
 }

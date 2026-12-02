@@ -1,7 +1,16 @@
 import "server-only";
 import { DESIGN_DEFAULTS } from "./data";
 import { requireAdmin } from "./auth";
+import { ALL_FIELDS, countFilled, type SourcingValues } from "./sourcing";
 import type { Category, CustomWork, Faq, Product, Settings } from "./types";
+
+/** Cuántos datos de contracara tiene cargados cada producto (0 = «Sin contracara»). */
+export async function sourcingFilled(): Promise<Record<string, number>> {
+  const sb = await requireAdmin();
+  const { data, error } = await sb.from("product_sourcing").select(["product_id", ...ALL_FIELDS].join(", "));
+  if (error) throw new Error(error.message);
+  return Object.fromEntries(((data ?? []) as unknown as (Partial<SourcingValues> & { product_id: string })[]).map((r) => [r.product_id, countFilled(r, ALL_FIELDS)]));
+}
 
 /** Datos completos para el panel (incluye ocultos, archivados y categorías inactivas). */
 export async function adminData() {

@@ -2,16 +2,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Archive, ArrowLeft, Check, ExternalLink, Loader2, Trash2 } from "lucide-react";
+import { Archive, ArrowLeft, Check, ClipboardList, ExternalLink, Loader2, Trash2 } from "lucide-react";
 import { deleteProduct, saveProduct, updateProductFlags, type ProductInputT } from "@/app/admin/actions";
 import { AVAILABILITY, TAGS, slugify } from "@/lib/format";
 import type { Category, Product } from "@/lib/types";
 import { ImageUploader } from "./ImageUploader";
 import { subnavOfProduct } from "@/lib/subnav";
+import { ALL_FIELDS, hasSourcing } from "@/lib/sourcing";
 
 const num = (s: string) => (s.trim() === "" ? null : Number(s.replace(/\./g, "").replace(",", ".")));
 
-export function ProductForm({ product, categories }: { product: Product | null; categories: Category[] }) {
+export function ProductForm({ product, categories, filled = 0 }: { product: Product | null; categories: Category[]; filled?: number }) {
   const router = useRouter();
   const p = product;
   const [f, setF] = useState({
@@ -130,6 +131,19 @@ export function ProductForm({ product, categories }: { product: Product | null; 
           <div className="row-inline"><span>Destacado en la portada</span><label className="switch"><input type="checkbox" checked={f.featured} onChange={(e) => set("featured", e.target.checked)} /><span /></label></div>
           <div className="row-inline"><div><span>Mostrar el precio de este producto</span><p className="hint">Solo se ve si además está activado “Mostrar precios” en Configuración.</p></div><label className="switch"><input type="checkbox" checked={f.price_visible} onChange={(e) => set("price_visible", e.target.checked)} /><span /></label></div>
         </div>
+      </div>
+
+      <div className="panel">
+        <h3 style={{ display: "flex", alignItems: "center", gap: 8 }}><ClipboardList aria-hidden style={{ width: 18 }} />Contracara (datos internos)</h3>
+        {p ? (
+          <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+            <span className={`pill ${hasSourcing(filled) ? "ok" : "bad"}`}>{hasSourcing(filled) ? `${filled} de ${ALL_FIELDS.length} datos cargados` : "Sin contracara"}</span>
+            <span className="hint" style={{ flex: "1 1 260px" }}>Proveedor, costo, pedido mínimo, embalaje e importación. No se muestra en la tienda.</span>
+            <Link className="btn btn-ghost btn-sm" href={`/admin/contracara?q=${encodeURIComponent(p.sku)}`}>{hasSourcing(filled) ? "Ver contracara" : "Completar contracara"}</Link>
+          </div>
+        ) : (
+          <p className="hint" style={{ margin: 0 }}>Al crear el producto se le arma una contracara vacía. Después completala desde Contracara (proveedor, costo, pedido mínimo, importación).</p>
+        )}
       </div>
 
       {p && (

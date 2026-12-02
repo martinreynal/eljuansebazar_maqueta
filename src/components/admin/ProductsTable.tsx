@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Check, ChevronDown, Pencil, Plus, Search, Star, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, ClipboardList, Pencil, Plus, Search, Star, Trash2, X } from "lucide-react";
 import { deleteProduct, updateProductFlags } from "@/app/admin/actions";
 import { AVAILABILITY, TAGS, money, searchable } from "@/lib/format";
 import { GROUPS, groupOf } from "@/lib/groups";
+import { hasSourcing } from "@/lib/sourcing";
 import type { Category, Product } from "@/lib/types";
 import { ProductImage } from "../ProductImage";
 
@@ -55,10 +56,21 @@ function CategoryPicker({ p, categories, onPick, disabled }: { p: Product; categ
 
 const binOf = (p: Product) => p.archive_bin ?? "archivados";
 
-export function ProductsTable({ products, categories }: { products: Product[]; categories: Category[] }) {
+/** Estado de la contracara: «Sin contracara» lleva a completarla; si tiene datos, a verla. */
+export function SourcingPill({ p, filled }: { p: Product; filled: number | undefined }) {
+  const ok = hasSourcing(filled);
+  return (
+    <Link href={`/admin/contracara?q=${encodeURIComponent(p.sku)}`} className={`pill ${ok ? "ok" : "bad"}`} title={ok ? `Ver la contracara de ${p.name}` : `Completar la contracara de ${p.name}`} style={{ textDecoration: "none" }}>
+      {ok ? "Cargada" : "Sin contracara"}
+    </Link>
+  );
+}
+
+export function ProductsTable({ products, categories, filled }: { products: Product[]; categories: Category[]; filled: Record<string, number> }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [show, setShow] = useState<"activos" | "archivados" | "rearchivados">("activos");
+  const [noSrc, setNoSrc] = useState(false);
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
@@ -93,8 +105,9 @@ export function ProductsTable({ products, categories }: { products: Product[]; c
       .filter((p) => !gone.has(p.id))
       .map((p) => (catOverride[p.id] ? { ...p, category_id: catOverride[p.id] } : p))
       .filter((p) => (show === "activos" ? !p.archived : p.archived && binOf(p) === show))
+      .filter((p) => !noSrc || !hasSourcing(filled[p.id]))
       .filter((p) => !w.length || w.every((x) => searchable(`${p.name} ${p.sku}`).includes(x)));
-  }, [products, q, show, gone, catOverride]);
+  }, [products, q, show, gone, catOverride, noSrc, filled]);
 
   const flag = (p: Product, patch: Parameters<typeof updateProductFlags>[1], ok: string) =>
     start(async () => {
@@ -104,10 +117,13 @@ export function ProductsTable({ products, categories }: { products: Product[]; c
     });
 
   const visibleCount = products.filter((p) => p.visible && !p.archived && p.availability !== "discontinuado").length;
+  const shownBin = products.filter((p) => (show === "activos" ? !p.archived : p.archived && binOf(p) === show));
+  const noSrcCount = shownBin.filter((p) => !hasSourcing(filled[p.id])).length;
+  const noSrcActive = products.filter((p) => !p.archived && !hasSourcing(filled[p.id])).length;
   return (
     <>
       <div className="adm-h">
-        <div><h2>Listado de productos</h2><p>{products.filter((p) => !p.archived).length} productos · {visibleCount} publicados en la tienda</p></div>
+        <div><h2>Listado de productos</h2><p>{products.filter((p) => !p.archived).length} productos · {visibleCount} publicados en la tienda · {noSrcActive ? <b style={{ color: "var(--bad)" }}>{noSrcActive} sin contracara</b> : "todos con contracara"}</p></div>
         <Link className="btn btn-dark" href="/admin/productos/nuevo"><Plus />Nuevo producto</Link>
       </div>
       {msg && <div className={`adm-msg ${msg.ok ? "ok" : "bad"}`} role="status">{msg.text}</div>}
@@ -118,10 +134,13 @@ export function ProductsTable({ products, categories }: { products: Product[]; c
           <button aria-pressed={show === "archivados"} onClick={() => setShow("archivados")}>Archivados ({products.filter((p) => p.archived && binOf(p) === "archivados").length})</button>
           <button aria-pressed={show === "rearchivados"} onClick={() => setShow("rearchivados")}>Rearchivados ({products.filter((p) => p.archived && binOf(p) === "rearchivados").length})</button>
         </div>
+        <button type="button" className="btn btn-ghost btn-sm" aria-pressed={noSrc} onClick={() => setNoSrc((v) => !v)} style={noSrc ? { background: "var(--ink)", color: "var(--surface)" } : undefined} title="Mostrar solo los productos que todavía no tienen datos en la contracara">
+          <ClipboardList />Sin contracara ({noSrcCount})
+        </button>
       </div>
       <div className="tbl-wrap" aria-busy={pending}>
         <table className="tbl">
-          <thead><tr><th>Producto</th><th>SKU</th><th>Categoría</th><th className="num">Precio</th><th>Estado</th><th>Destacado</th><th>Visible</th><th /></tr></thead>
+          <thead><tr><th>Producto</th><th>SKU</th><th>Categoría</th><th className="num">Precio</th><th>Estado</th><th>Contracara</th><th>Destacado</th><th>Visible</th><th /></tr></thead>
           <tbody>
             {rows.map((p) => (
               <tr key={p.id} className={p.visible ? "" : "muted"}>
@@ -130,6 +149,7 @@ export function ProductsTable({ products, categories }: { products: Product[]; c
                 <td><CategoryPicker p={p} categories={categories} disabled={pending} onPick={(id) => moveTo(p, id)} /></td>
                 <td className="num">{p.price != null ? money(p.price) : "—"}</td>
                 <td>{availPill(p.availability)}</td>
+                <td><SourcingPill p={p} filled={filled[p.id]} /></td>
                 <td>
                   <button className="icon-btn" aria-pressed={p.featured} aria-label={`${p.featured ? "Quitar de" : "Marcar como"} destacado`} onClick={() => flag(p, { featured: !p.featured }, p.featured ? "Quitado de destacados." : "Marcado como destacado.")}>
                     <Star style={p.featured ? { fill: "var(--warn)", stroke: "var(--warn)" } : undefined} />
@@ -156,7 +176,7 @@ export function ProductsTable({ products, categories }: { products: Product[]; c
                 </td>
               </tr>
             ))}
-            {!rows.length && <tr><td colSpan={8} style={{ textAlign: "center", padding: 32, color: "var(--muted)" }}>{q ? "No hay productos que coincidan con la búsqueda." : show === "archivados" ? "No hay productos archivados." : show === "rearchivados" ? "No hay productos rearchivados." : "Todavía no cargaste productos."}</td></tr>}
+            {!rows.length && <tr><td colSpan={9} style={{ textAlign: "center", padding: 32, color: "var(--muted)" }}>{q ? "No hay productos que coincidan con la búsqueda." : noSrc ? "Todos los productos de esta vista tienen contracara." : show === "archivados" ? "No hay productos archivados." : show === "rearchivados" ? "No hay productos rearchivados." : "Todavía no cargaste productos."}</td></tr>}
           </tbody>
         </table>
       </div>

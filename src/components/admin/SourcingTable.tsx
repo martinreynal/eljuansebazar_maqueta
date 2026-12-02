@@ -33,9 +33,9 @@ function Kv({ icon, label, children, wide }: { icon: React.ReactNode; label: str
  * Contracara de los productos: lo que no se ve en la web (proveedor, link, precio de compra, pedido mínimo,
  * plazos, embalaje, importación, certificaciones, reposición y fotos). Solo para administradores.
  */
-export function SourcingTable({ products, categories, rows: initial }: { products: Product[]; categories: Category[]; rows: SourcingRow[] }) {
+export function SourcingTable({ products, categories, rows: initial, initialQ = "" }: { products: Product[]; categories: Category[]; rows: SourcingRow[]; initialQ?: string }) {
   const [rows, setRows] = useState(() => new Map(initial.map((r) => [r.product_id, r])));
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(initialQ);
   const [cat, setCat] = useState("");
   const [state, setState] = useState<"" | "con" | "sin" | "incompletos">("");
   const [edit, setEdit] = useState<Draft | null>(null);
