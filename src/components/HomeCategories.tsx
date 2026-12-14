@@ -10,6 +10,8 @@ const IMG: Record<string, string> = {
   cubiertos: "/categorias/cubiertos.jpg", cafe: "/categorias/cafe-2.jpg", cristaleria: "/categorias/cristaleria.jpg", servicio: "/categorias/servicio.jpg",
   "decoracion-y-presentacion": "/categorias/decoracion-y-presentacion.jpg", sillas: "/categorias/sillas.jpg", sillones: "/categorias/sofas-y-lounge.jpg",
   mesas: "/categorias/mesas.jpg", banquetas: "/categorias/banquetas.jpg",
+  "sofas-y-lounge": "/categorias/sofas.jpg", "camas-y-cabeceras": "/categorias/camas.jpg",
+  "mesas-de-luz-y-auxiliares": "/categorias/mesas-de-luz.jpg", "armarios-y-almacenamiento": "/categorias/armarios.jpg",
 };
 /** Orden de la grilla (seis por fila en computadora); el resto de las categorías activas va al final. */
 const ORDER = ["sillas", "mesas", "cristaleria", "cubiertos", "vajilla", "cafe", "platos", "bowls", "fuentes-y-bandejas", "servicio", "decoracion-y-presentacion", "sillones", "sofas-y-lounge", "banquetas", "camas-y-cabeceras", "mesas-de-luz-y-auxiliares", "armarios-y-almacenamiento", "mostradores-y-recepcion"];

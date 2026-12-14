@@ -92,8 +92,8 @@ const AV_FILTERS: Availability[] = ["disponible", "consultar", "sin_stock"];
 
 /** Categorías con foto preparada (public/categorias). */
 /** Archivo de portada cuando difiere del slug (versiones nuevas). */
-const COVER_FILE: Record<string, string> = { sets: "sets-3", cafe: "cafe-2", vajilla: "vajilla-blanca" };
-const CATEGORY_IMG = new Set(["vajilla", "platos", "bowls", "fuentes-y-bandejas", "servicio", "decoracion-y-presentacion", "vajilla-blanca", "vajilla-decorada", "platos-y-bowls", "vajilla-oriental", "cubiertos", "cristaleria", "cafe", "sofas-y-lounge", "banquetas", "mesas", "sets"]);
+const COVER_FILE: Record<string, string> = { sets: "sets-3", cafe: "cafe-2", vajilla: "vajilla-blanca", "sofas-y-lounge": "sofas", "camas-y-cabeceras": "camas", "mesas-de-luz-y-auxiliares": "mesas-de-luz", "armarios-y-almacenamiento": "armarios" };
+const CATEGORY_IMG = new Set(["vajilla", "platos", "bowls", "fuentes-y-bandejas", "servicio", "decoracion-y-presentacion", "vajilla-blanca", "vajilla-decorada", "platos-y-bowls", "vajilla-oriental", "cubiertos", "cristaleria", "cafe", "sofas-y-lounge", "banquetas", "mesas", "sets", "camas-y-cabeceras", "mesas-de-luz-y-auxiliares", "armarios-y-almacenamiento"]);
 
 export function CatalogClient({ products, categories, settings, base, preset, group, title, home = false }: Props) {
   const params = useSearchParams();
